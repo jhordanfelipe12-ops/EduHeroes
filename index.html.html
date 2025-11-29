@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduHeroes</title>
+    <!-- Conexión con el Manifiesto (Para que sea App) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6C5CE7">
+    
+    <!-- Iconos para Apple -->
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3408/3408545.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           CSS COMPLETO
+           ========================================= */
+        :root { --primary: #6C5CE7; --secondary: #00CEC9; --accent: #FD79A8; --success: #00b894; --error: #d63031; --text: #2d3436; --glass: rgba(255, 255, 255, 0.95); }
+        body { font-family: 'Fredoka', sans-serif; margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%); overflow: hidden; color: var(--text); user-select: none; }
+        .background-shapes .shape { position: absolute; border-radius: 50%; opacity: 0.4; filter: blur(50px); z-index: -1; animation: float 10s infinite ease-in-out; }
+        .shape-1 { background: var(--accent); width: 300px; height: 300px; top: -50px; left: -50px; }
+        .shape-2 { background: var(--secondary); width: 400px; height: 400px; bottom: -100px; right: -100px; animation-delay: 2s; }
+        .shape-3 { background: var(--primary); width: 200px; height: 200px; top: 40%; left: 40%; animation-delay: 4s; }
+        @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(20px, -20px); } }
+        .container { background: var(--glass); backdrop-filter: blur(20px); border-radius: 25px; padding: 20px; width: 90%; max-width: 650px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); border: 2px solid rgba(255,255,255,0.5); text-align: center; position: relative; z-index: 10; max-height: 90vh; overflow-y: auto; }
+        .login-box { margin: 20px 0; }
+        .avatar-circle { width: 80px; height: 80px; background: white; border-radius: 50%; font-size: 3em; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; border: 3px solid var(--secondary); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        #username-input { width: 80%; padding: 15px; border-radius: 50px; border: 3px solid #dfe6e9; font-size: 1.3em; text-align: center; outline: none; transition: all 0.3s; font-family: 'Nunito', sans-serif; }
+        #username-input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(108, 92, 231, 0.3); }
+        h2 { font-family: 'Nunito', sans-serif; color: var(--primary); font-size: 2em; margin-bottom: 10px; text-shadow: 1px 1px 0 rgba(255,255,255,0.5); }
+        .subtitle { color: #636e72; font-size: 1.1em; margin-bottom: 20px; }
+        .logo-text { font-size: 2.5em; font-weight: 700; background: -webkit-linear-gradient(45deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        button { border: none; cursor: pointer; font-family: 'Fredoka', sans-serif; font-weight: 600; border-radius: 15px; transition: transform 0.1s; outline: none; }
+        button:active { transform: translateY(4px); }
+        .age-grid { display: grid; gap: 15px; }
+        .age-btn { background: white; padding: 20px; font-size: 1.3em; color: var(--text); border: 2px solid #dfe6e9; display: flex; align-items: center; justify-content: center; gap: 15px; box-shadow: 0 4px 0 #dfe6e9; }
+        .age-btn:hover { background: #f0f3f7; transform: translateY(-2px); border-color: var(--secondary); }
+        .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .subject-btn { background: white; padding: 15px; border-radius: 20px; font-size: 1.2em; color: var(--text); display: flex; flex-direction: column; align-items: center; border: 2px solid transparent; box-shadow: 0 5px 0 rgba(0,0,0,0.05); }
+        .subject-btn:hover { border-color: var(--btn-color); background: rgba(255,255,255,0.9); transform: translateY(-3px); }
+        .subject-btn .icon-bg { font-size: 2.5em; margin-bottom: 10px; background: #f1f2f6; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .level-grid { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .level-btn { width: 55px; height: 55px; border-radius: 50%; font-size: 1.5em; background: white; border: 3px solid var(--primary); color: var(--primary); box-shadow: 0 3px 0 var(--primary); }
+        .level-btn:disabled { background: #e0e0e0; border-color: #b2bec3; color: #b2bec3; cursor: not-allowed; box-shadow: none; transform: none; opacity: 0.6; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 20px; border-radius: 50px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .progress-container { flex-grow: 1; height: 12px; background: #dfe6e9; border-radius: 10px; margin: 0 15px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); width: 0%; transition: width 0.5s; }
+        .question-card { background: white; padding: 20px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        #question-text { font-size: 1.3em; font-weight: 600; line-height: 1.4; }
+        .reading-text { background: #fff3cd; border-left: 5px solid #ffcc00; padding: 15px; border-radius: 5px; text-align: left; margin-bottom: 15px; font-size: 1.1em; line-height: 1.6; }
+        .answers-grid { display: grid; gap: 12px; }
+        @media (min-width: 600px) { .answers-grid { grid-template-columns: 1fr 1fr; } }
+        .answers-grid button { padding: 15px; background: white; border: 2px solid #e0e0e0; text-align: left; font-size: 1.1em; color: var(--text); box-shadow: 0 4px 0 #e0e0e0; }
+        .answers-grid button:hover:not(:disabled) { border-color: var(--primary); background: #f4f3ff; transform: translateY(-2px); }
+        .answers-grid button.correct { background: var(--success); color: white; border-color: var(--success); box-shadow: 0 4px 0 #009476; }
+        .answers-grid button.incorrect { background: var(--error); color: white; border-color: var(--error); box-shadow: 0 4px 0 #b71540; }
+        .feedback-box { margin-top: 15px; padding: 15px; border-radius: 10px; font-weight: bold; font-size: 1.1em; }
+        .feedback-box.success { background: #dff9fb; color: var(--success); border: 2px solid var(--success); }
+        .feedback-box.error { background: #ff7675; color: white; border: 2px solid #d63031; }
+        .btn-primary { background: var(--primary); color: white; padding: 15px; width: 100%; margin-top: 15px; font-size: 1.2em; box-shadow: 0 6px 0 #4834d4; }
+        .btn-primary:hover { background: #5f4dd0; }
+        .btn-secondary { background: #b2bec3; color: white; padding: 10px 20px; margin-top: 15px; display: inline-block; box-shadow: 0 4px 0 #636e72; }
+        .sm { padding: 8px 15px; font-size: 0.9em; }
+        .score-circle { width: 120px; height: 120px; background: white; border-radius: 50%; border: 5px solid var(--secondary); display: flex; justify-content: center; align-items: center; margin: 20px auto; font-size: 3em; font-weight: 700; color: var(--secondary); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .result-icon { font-size: 4em; animation: bounce 2s infinite; }
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+        .hidden { display: none !important; }
+        .active { display: block; animation: popIn 0.5s; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="background-shapes"><div class="shape shape-1"></div><div class="shape shape-2"></div><div class="shape shape-3"></div></div>
+    <canvas id="confetti-canvas"></canvas>
+    <div class="container">
+        <div class="header-decoration"><span class="star">⭐</span><span class="logo-text">EduHeroes</span><span class="star">⭐</span></div>
+        
+        <div id="login-screen" class="screen active">
+            <h2>¡Bienvenido!</h2>
+            <p class="subtitle">Dinos tu nombre para empezar:</p>
+            <div class="login-box"><div class="avatar-circle">👤</div><input type="text" id="username-input" placeholder="Tu nombre..." autocomplete="off"></div>
+            <div id="login-feedback" class="feedback-box error hidden"></div>
+            <button id="btn-login" class="btn-primary">¡Jugar! 🚀</button>
+        </div>
+
+        <div id="age-screen" class="screen hidden">
+            <h2>Hola, <span id="display-name" style="color:var(--accent);">Héroe</span> 👋</h2>
+            <p class="subtitle">Elige tu edad:</p>
+            <div class="age-grid">
+                <button class="age-btn" data-range="range1"><span class="btn-icon">🐣</span> 6 - 8 años</button>
+                <button class="age-btn" data-range="range2"><span class="btn-icon">🐯</span> 9 - 12 años</button>
+                <button class="age-btn" data-range="range3"><span class="btn-icon">🦁</span> 13 - 17 años</button>
+            </div>
+            <button id="btn-logout" class="btn-secondary sm">🔒 Salir</button>
+        </div>
+
+        <div id="menu-screen" class="screen hidden">
+            <h2>¡Elige Misión!</h2>
+            <div class="subject-grid">
+                <button class="subject-btn" id="btn-math" style="--btn-color: #4facfe;"><div class="icon-bg">🧮</div> <span>Matemáticas</span></button>
+                <button class="subject-btn" id="btn-comm" style="--btn-color: #ff9a9e;"><div class="icon-bg">📚</div> <span>Comunicación</span></button>
+                <button class="subject-btn" id="btn-science" style="--btn-color: #43e97b;"><div class="icon-bg">🔬</div> <span>Ciencia</span></button>
+                <button class="subject-btn" id="btn-history" style="--btn-color: #fa709a;"><div class="icon-bg">📜</div> <span>Historia</span></button>
+            </div>
+            <button id="btn-back-age" class="btn-secondary">🔙 Volver</button>
+        </div>
+        
+        <div id="level-screen" class="screen hidden">
+            <h2 id="level-title">Niveles</h2>
+            <div class="level-grid">
+                <button class="level-btn" data-level="1">1</button><button class="level-btn" data-level="2">2</button>
+                <button class="level-btn" data-level="3">3</button><button class="level-btn" data-level="4">4</button><button class="level-btn" data-level="5">5</button>
+            </div>
+            <button id="btn-back-menu" class="btn-secondary">🔙 Volver</button>
+        </div>
+
+        <div id="quiz-screen" class="screen hidden">
+            <div class="quiz-header">
+                <span id="subject-badge" class="badge" style="font-weight:bold; color:var(--primary);">Materia</span>
+                <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+                <span class="question-counter"><span id="qnum">1</span>/<span id="qtotal">10</span></span>
+            </div>
+            <div id="reading-container"></div> 
+            <div class="question-card"><p id="question-text">...</p></div>
+            <div id="answers" class="answers-grid"></div>
+            <div id="feedback" class="feedback-box hidden"></div>
+            <div class="quiz-footer">
+                <button id="btn-quiz-menu" class="btn-secondary sm">🏳️ Salir</button>
+                <button id="btn-next" class="btn-primary hidden">Siguiente ➡</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen hidden">
+            <div class="result-icon" id="result-emoji">🏆</div>
+            <h2 id="result-title">¡Misión Cumplida!</h2>
+            <div class="score-card"><p>Puntuación</p><div class="score-circle"><span id="final-score">0</span></div></div>
+            <p id="final-msg" class="message-text">¡Eres increíble!</p>
+            <div class="action-buttons">
+                <button id="btn-result-menu" class="btn-secondary">🏠 Menú</button>
+                <button id="btn-next-level" class="btn-primary">🚀 Siguiente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+// ==========================================
+// 2. BASE DE DATOS DE PREGUNTAS (COMPLETA)
+// ==========================================
+const allQuestions = {
+    matematicas: {
+        range1: { // 6-8 años
+            "1": [
+                { "q": "¿Cuánto es 1 + 1?", "options": ["2", "3", "1", "0"], "correct": 0 },
+                { "q": "¿Cuánto es 2 + 3?", "options": ["4", "5", "6", "3"], "correct": 1 },
+                { "q": "¿Cuánto es 5 + 0?", "options": ["0", "1", "5", "6"], "correct": 2 },
+                { "q": "Si tienes 2 manzanas y te dan 2 más, ¿cuántas tienes?", "options": ["3", "4", "5", "2"], "correct": 1 },
+                { "q": "¿Cuánto es 3 + 3?", "options": ["6", "5", "7", "33"], "correct": 0 },
+                { "q": "¿Qué número sigue? 1, 2, 3, ...", "options": ["5", "2", "4", "6"], "correct": 2 },
+                { "q": "Un perro + un gato son... ¿cuántos animales?", "options": ["1", "3", "2", "4"], "correct": 2 },
+                { "q": "¿Cuánto es 4 + 1?", "options": ["3", "4", "6", "5"], "correct": 3 },
+                { "q": "Si tienes 3 galletas y tu amigo tiene 2, ¿cuántas hay en total?", "options": ["5", "4", "6", "3"], "correct": 0 },
+                { "q": "¿Cuánto es 2 + 2 + 1?", "options": ["4", "5", "3", "6"], "correct": 1 }
+            ],
+                       "2": [
+        { "q": "¿Cuánto es 5 - 1?", "options": ["4", "3", "2", "6"], "correct": 0 },
+        { "q": "Si tienes 3 globos y se te escapa 1, ¿cuántos te quedan?", "options": ["1", "2", "3", "4"], "correct": 1 },
+        { "q": "¿Cuánto es 7 - 3?", "options": ["5", "3", "4", "2"], "correct": 2 },
+        { "q": "Tengo 5 caramelos y me como 2, ¿cuántos me quedan?", "options": ["1", "3", "5", "2"], "correct": 1 },
+        { "q": "¿Cuánto es 10 - 5?", "options": ["5", "6", "4", "10"], "correct": 0 },
+        { "q": "¿Qué número falta? 4, 3, 2, ...", "options": ["0", "1", "5", "3"], "correct": 1 },
+        { "q": "Hay 4 pájaros en un árbol. 1 se va volando. ¿Cuántos quedan?", "options": ["2", "4", "3", "1"], "correct": 2 },
+        { "q": "¿Cuánto es 6 - 0?", "options": ["0", "6", "5", "7"], "correct": 1 },
+        { "q": "Ana tiene 8 años y su hermano 5. ¿Cuántos años más tiene Ana?", "options": ["3", "2", "4", "13"], "correct": 0 },
+        { "q": "¿Cuánto es 9 - 3?", "options": ["5", "7", "8", "6"], "correct": 3 }
+            ],
+                       "3": [
+        { "q": "¿Cuánto es 10 + 5?", "options": ["15", "10", "5", "16"], "correct": 0 },
+        { "q": "¿Cuánto es 12 + 3?", "options": ["14", "16", "15", "13"], "correct": 2 },
+        { "q": "¿Cuánto es 15 - 5?", "options": ["5", "15", "20", "10"], "correct": 3 },
+        { "q": "Si tienes 8 galletas y te dan 5 más, ¿cuántas tienes?", "options": ["12", "13", "14", "10"], "correct": 1 },
+        { "q": "¿Qué número sigue: 2, 4, 6, 8, ...?", "options": ["10", "9", "12", "7"], "correct": 0 },
+        { "q": "¿Cuánto es 20 - 1?", "options": ["18", "21", "19", "20"], "correct": 2 },
+        { "q": "Tengo 10 soles. Si compro algo de 7 soles, ¿cuánto me queda?", "options": ["3 soles", "4 soles", "17 soles", "2 soles"], "correct": 0 },
+        { "q": "¿Cuánto es 9 + 8?", "options": ["16", "18", "15", "17"], "correct": 3 },
+        { "q": "Una docena son 12. ¿Cuánto es media docena?", "options": ["3", "10", "6", "8"], "correct": 2 },
+        { "q": "¿Cuánto es 11 + 7?", "options": ["17", "18", "19", "16"], "correct": 1 }
+            ],
+          
+                      "4": [
+        { "q": "¿Cuánto es 2 x 3?", "options": ["5", "6", "4", "23"], "correct": 1 },
+        { "q": "¿Cuánto es 5 x 2?", "options": ["7", "10", "15", "52"], "correct": 1 },
+        { "q": "¿Cuánto es 10 x 4?", "options": ["14", "400", "40", "104"], "correct": 2 },
+        { "q": "Si tienes 3 cajas con 2 juguetes cada una, ¿cuántos juguetes hay?", "options": ["5", "6", "3", "2"], "correct": 1 },
+        { "q": "¿Cuánto es 5 x 5?", "options": ["25", "10", "20", "55"], "correct": 0 },
+        { "q": "2 + 2 + 2 es lo mismo que...", "options": ["2 x 2", "2 x 3", "2 + 3", "3 x 3"], "correct": 1 },
+        { "q": "¿Cuánto es 10 x 8?", "options": ["18", "800", "108", "80"], "correct": 3 },
+        { "q": "¿Cuánto es 4 x 2?", "options": ["6", "8", "10", "42"], "correct": 1 },
+        { "q": "En mis 2 manos tengo... ¿cuántos dedos en total?", "options": ["5", "10", "15", "20"], "correct": 3 },
+        { "q": "¿Cuánto es 7 x 10?", "options": ["70", "17", "710", "7"], "correct": 0 }
+            ],
+          
+                                "5": [
+        { "q": "¿Cuánto es 5 x 8?", "options": ["40", "45", "13", "35"], "correct": 0 },
+        { "q": "¿La mitad de 20 es?", "options": ["5", "15", "10", "2"], "correct": 2 },
+        { "q": "Un día tiene 24 horas. ¿Cuántas horas tiene medio día?", "options": ["10", "12", "6", "20"], "correct": 1 },
+        { "q": "¿Qué pesa más, 1 kilo de piedras o 1 kilo de plumas?", "options": ["Las piedras", "Las plumas", "Pesan lo mismo", "Ninguno"], "correct": 2 },
+        { "q": "Si hoy es martes, ¿qué día será pasado mañana?", "options": ["Miércoles", "Viernes", "Lunes", "Jueves"], "correct": 3 },
+        { "q": "¿Cuánto es 30 + 40?", "options": ["70", "60", "34", "7"], "correct": 0 },
+        { "q": "¿Cuánto es 100 - 10?", "options": ["99", "110", "90", "80"], "correct": 2 },
+        { "q": "Tengo 3 billetes de 10 soles. ¿Cuánto dinero tengo?", "options": ["13 soles", "30 soles", "10 soles", "3 soles"], "correct": 1 },
+        { "q": "¿Cuántos meses tiene un año?", "options": ["10", "24", "12", "30"], "correct": 2 },
+        { "q": "Un autobús tiene 10 asientos. Hay 7 personas. ¿Cuántos asientos libres quedan?", "options": ["3", "17", "5", "No quedan"], "correct": 0 }
+            ]
+     
+        },
+        range2: { // 9-11 años
+            "1": [
+    { "q": "¿Cuánto es 23 + 17?", "options": ["30", "40", "45", "50"], "correct": 1 },
+    { "q": "¿Cuánto es 58 - 29?", "options": ["29", "30", "28", "27"], "correct": 0 },
+    { "q": "Si tienes 45 caramelos y das 15, ¿cuántos te quedan?", "options": ["20", "25", "30", "35"], "correct": 2 },
+    { "q": "¿Cuánto es 64 + 26?", "options": ["80", "85", "90", "70"], "correct": 2 },
+    { "q": "¿Cuánto es 120 - 45?", "options": ["65", "75", "85", "95"], "correct": 1 },
+    { "q": "Un tren lleva 230 pasajeros y bajan 80. ¿Cuántos quedan?", "options": ["140", "150", "160", "180"], "correct": 1 },
+    { "q": "¿Cuánto es 37 + 19?", "options": ["55", "56", "57", "58"], "correct": 1 },
+    { "q": "¿Cuánto es 90 - 47?", "options": ["43", "44", "45", "46"], "correct": 0 },
+    { "q": "¿Cuánto es 25 + 36?", "options": ["50", "59", "61", "62"], "correct": 2 },
+    { "q": "Si restas 250 - 125, obtienes:", "options": ["115", "120", "125", "130"], "correct": 2 }
+            ],
+                      "2": [
+    { "q": "¿Cuánto es 6 x 8?", "options": ["42", "48", "54", "58"], "correct": 1 },
+    { "q": "¿Cuánto es 9 x 7?", "options": ["56", "62", "63", "69"], "correct": 2 },
+    { "q": "¿Cuánto es 8 x 8?", "options": ["64", "72", "63", "56"], "correct": 0 },
+    { "q": "¿Cuánto es 7 x 9?", "options": ["61", "63", "65", "67"], "correct": 1 },
+    { "q": "¿Cuánto es 6 x 12?", "options": ["72", "62", "66", "76"], "correct": 0 },
+    { "q": "¿Cuánto es 9 x 4?", "options": ["35", "36", "37", "40"], "correct": 1 },
+    { "q": "¿Cuánto es 8 x 5?", "options": ["35", "38", "40", "45"], "correct": 2 },
+    { "q": "¿Cuánto es 7 x 6?", "options": ["40", "41", "42", "48"], "correct": 2 },
+    { "q": "¿Cuánto es 9 x 3?", "options": ["26", "27", "28", "29"], "correct": 1 },
+    { "q": "¿Cuánto es 6 x 9?", "options": ["53", "54", "55", "60"], "correct": 1 }
+            ],
+                                "3": [
+    { "q": "¿Cuánto es 20 ÷ 4?", "options": ["4", "5", "6", "8"], "correct": 1 },
+    { "q": "Si 36 caramelos se reparten entre 6 niños, ¿cuántos recibe cada uno?", "options": ["5", "6", "7", "8"], "correct": 1 },
+    { "q": "¿Cuánto es 42 ÷ 7?", "options": ["5", "6", "7", "8"], "correct": 1 },
+    { "q": "¿Cuánto es 56 ÷ 8?", "options": ["6", "7", "8", "9"], "correct": 1 },
+    { "q": "Si 63 lápices se reparten entre 9 niños, ¿cuántos recibe cada uno?", "options": ["6", "7", "8", "9"], "correct": 1 },
+    { "q": "¿Cuánto es 72 ÷ 9?", "options": ["7", "8", "9", "10"], "correct": 1 },
+    { "q": "¿Cuánto es 81 ÷ 9?", "options": ["8", "9", "10", "7"], "correct": 1 },
+    { "q": "Si tienes 48 galletas y las repartes entre 6 amigos, ¿cuántas obtiene cada uno?", "options": ["6", "7", "8", "9"], "correct": 2 },
+    { "q": "¿Cuánto es 100 ÷ 10?", "options": ["5", "10", "15", "20"], "correct": 1 },
+    { "q": "¿Cuánto es 45 ÷ 5?", "options": ["8", "9", "10", "11"], "correct": 1 }
+            ],
+                                         "4": [
+    { "q": "Si compras 3 lápices de 4 soles y 2 borradores de 2 soles, ¿cuánto gastas?", "options": ["12", "14", "16", "18"], "correct": 1 },
+    { "q": "Pedro tiene 50 soles. Compra un libro de 30 y vende un juguete por 20. ¿Cuánto dinero tiene ahora?", "options": ["30", "40", "50", "60"], "correct": 2 },
+    { "q": "Un auto recorre 120 km en 3 horas. ¿Cuántos km recorre en una hora?", "options": ["30", "40", "50", "60"], "correct": 1 },
+    { "q": "En una caja hay 5 paquetes con 6 galletas cada uno. ¿Cuántas galletas hay?", "options": ["20", "25", "30", "35"], "correct": 2 },
+    { "q": "Si tienes 4 billetes de 10 soles y compras algo de 25, ¿cuánto te queda?", "options": ["10", "15", "20", "25"], "correct": 1 },
+    { "q": "Si 8 niños comen 3 galletas cada uno, ¿cuántas galletas se comen en total?", "options": ["20", "22", "24", "26"], "correct": 2 },
+    { "q": "Si 12 manzanas se dividen en grupos de 4, ¿cuántos grupos hay?", "options": ["2", "3", "4", "5"], "correct": 1 },
+    { "q": "¿Cuánto es (5 x 6) + 10?", "options": ["30", "35", "40", "45"], "correct": 2 },
+    { "q": "Si un tren avanza 80 km por hora, ¿cuántos km recorrerá en 2 horas?", "options": ["100", "150", "160", "200"], "correct": 2 },
+    { "q": "Tienes 12 caramelos y das la mitad. ¿Cuántos te quedan?", "options": ["4", "5", "6", "8"], "correct": 2 }
+            ],
+                                                   "5": [
+    { "q": "Completa la serie: 5, 10, 15, 20, ...", "options": ["25", "24", "26", "30"], "correct": 0 },
+    { "q": "Si cada gato tiene 4 patas, ¿cuántas patas hay en 5 gatos?", "options": ["10", "15", "20", "25"], "correct": 2 },
+    { "q": "¿Qué número falta? 2, 4, 8, 16, ...", "options": ["20", "24", "30", "32"], "correct": 3 },
+    { "q": "¿Cuál de estos números no sigue el patrón? 3, 6, 9, 13, 15", "options": ["6", "9", "13", "15"], "correct": 2 },
+    { "q": "Si hoy es viernes, ¿qué día será dentro de 3 días?", "options": ["Sábado", "Domingo", "Lunes", "Martes"], "correct": 2 },
+    { "q": "¿Qué número es el doble de 25?", "options": ["30", "40", "45", "50"], "correct": 3 },
+    { "q": "¿Qué número es la mitad de 80?", "options": ["30", "35", "40", "50"], "correct": 2 },
+    { "q": "En la serie 100, 90, 80, 70, ..., ¿qué número sigue?", "options": ["60", "65", "75", "85"], "correct": 0 },
+    { "q": "Si sumas los dígitos de 432 (4+3+2), obtienes:", "options": ["6", "7", "8", "9"], "correct": 3 },
+    { "q": "Si duplicas 12 y luego restas 4, el resultado es:", "options": ["20", "22", "24", "25"], "correct": 0 }
+            ]
+        },
+        range3: { // 13-17 años
+            "1": [
+    { "q": "¿Cuánto es 250 + 375 - 125?", "options": ["400", "500", "450", "475"], "correct": 2 },
+    { "q": "¿Cuánto es 15 × 12?", "options": ["160", "170", "180", "190"], "correct": 2 },
+    { "q": "¿Cuánto es 144 ÷ 12?", "options": ["10", "11", "12", "13"], "correct": 2 },
+    { "q": "¿Cuánto es (25 + 15) × 2?", "options": ["70", "75", "80", "90"], "correct": 2 },
+    { "q": "¿Cuánto es 900 - 450 + 100?", "options": ["500", "550", "600", "650"], "correct": 1 },
+    { "q": "¿Cuál es el resultado de 8²?", "options": ["16", "64", "32", "128"], "correct": 1 },
+    { "q": "¿Cuánto es 3³?", "options": ["6", "9", "27", "18"], "correct": 2 },
+    { "q": "¿Cuánto es 5 × (10 + 2)?", "options": ["50", "55", "60", "70"], "correct": 2 },
+    { "q": "Si 100 ÷ 5 × 2 =", "options": ["20", "30", "40", "50"], "correct": 2 },
+    { "q": "¿Cuánto es 45²?", "options": ["2025", "2250", "1950", "2500"], "correct": 0 }
+            ],
+                      "2": [
+    { "q": "Si x + 8 = 20, ¿cuánto vale x?", "options": ["10", "11", "12", "13"], "correct": 2 },
+    { "q": "Si 3x = 18, ¿x = ?", "options": ["5", "6", "7", "8"], "correct": 1 },
+    { "q": "Si 2x + 5 = 15, ¿x = ?", "options": ["4", "5", "6", "7"], "correct": 1 },
+    { "q": "Si 10x = 100, ¿x = ?", "options": ["9", "10", "11", "12"], "correct": 1 },
+    { "q": "Si x - 9 = 3, ¿x = ?", "options": ["10", "11", "12", "13"], "correct": 2 },
+    { "q": "Si 4x + 2 = 18, ¿x = ?", "options": ["3", "4", "5", "6"], "correct": 2 },
+    { "q": "Si 9x = 81, ¿x = ?", "options": ["8", "9", "10", "11"], "correct": 1 },
+    { "q": "Si 7x - 14 = 0, ¿x = ?", "options": ["1", "2", "3", "4"], "correct": 1 },
+    { "q": "Si 5x + 10 = 25, ¿x = ?", "options": ["2", "3", "4", "5"], "correct": 1 },
+    { "q": "Si 12x = 144, ¿x = ?", "options": ["10", "11", "12", "13"], "correct": 2 }
+            ],
+                                "3": [
+   { "q": "Un auto viaja 150 km en 3 horas. ¿Cuál es su velocidad promedio?", "options": ["40 km/h", "45 km/h", "50 km/h", "55 km/h"], "correct": 2 },
+    { "q": "Si un celular cuesta 1200 soles y tiene 25% de descuento, ¿cuánto pagarás?", "options": ["800", "850", "900", "950"], "correct": 2 },
+    { "q": "Una camisa cuesta 80 soles y sube un 10%. ¿Cuánto costará ahora?", "options": ["82", "85", "88", "90"], "correct": 1 },
+    { "q": "Si 6 cuadernos cuestan 48 soles, ¿cuánto cuesta 1 cuaderno?", "options": ["6", "7", "8", "9"], "correct": 2 },
+    { "q": "Si una pizza se divide en 8 porciones y comes 3, ¿qué fracción comiste?", "options": ["1/2", "3/8", "5/8", "3/4"], "correct": 1 },
+    { "q": "Un tanque contiene 240 litros y se vacía en 4 horas. ¿Cuántos litros por hora se vacían?", "options": ["50", "55", "60", "65"], "correct": 2 },
+    { "q": "Si tienes 60 soles y gastas 40%, ¿cuánto te queda?", "options": ["24", "30", "36", "40"], "correct": 2 },
+    { "q": "Un tren recorre 300 km en 5 horas. ¿Cuál es su velocidad media?", "options": ["55 km/h", "60 km/h", "65 km/h", "70 km/h"], "correct": 1 },
+    { "q": "Si un triángulo tiene base 10 cm y altura 6 cm, su área es:", "options": ["25", "30", "35", "40"], "correct": 1 },
+    { "q": "Si una computadora vale 1500 y baja un 20%, su nuevo precio es:", "options": ["1100", "1150", "1200", "1250"], "correct": 2 }
+            ],
+                                "4": [
+    { "q": "¿Cuál es el 25% de 200?", "options": ["40", "45", "50", "55"], "correct": 2 },
+    { "q": "¿Cuál es el 10% de 500?", "options": ["40", "45", "50", "55"], "correct": 2 },
+    { "q": "¿Cuál es el 60% de 120?", "options": ["70", "72", "75", "80"], "correct": 1 },
+    { "q": "¿Cuál es el 15% de 400?", "options": ["50", "55", "60", "65"], "correct": 2 },
+    { "q": "Si un número aumenta de 50 a 75, ¿en qué porcentaje aumentó?", "options": ["25%", "40%", "45%", "50%"], "correct": 3 },
+    { "q": "¿Cuál es el 12.5% de 80?", "options": ["8", "9", "10", "11"], "correct": 2 },
+    { "q": "Si un pantalón cuesta 160 y tiene 20% de descuento, su precio final es:", "options": ["120", "125", "128", "130"], "correct": 2 },
+    { "q": "¿Cuál es la razón entre 8 y 4?", "options": ["1:2", "2:1", "3:1", "4:1"], "correct": 1 },
+    { "q": "¿Qué porcentaje representa 25 de 100?", "options": ["10%", "20%", "25%", "30%"], "correct": 2 },
+    { "q": "¿Cuál es el 30% de 250?", "options": ["60", "70", "75", "80"], "correct": 2 }
+            ],
+                                    "5": [
+    { "q": "Completa la serie: 2, 4, 8, 16, 32, ...", "options": ["48", "50", "56", "64"], "correct": 3 },
+    { "q": "Si A = 1, B = 2, C = 3, ¿cuánto vale la palabra 'CAB'?", "options": ["5", "6", "7", "8"], "correct": 1 },
+    { "q": "En una secuencia 3, 6, 12, 24, ..., ¿cuál es el siguiente número?", "options": ["36", "40", "44", "48"], "correct": 3 },
+    { "q": "¿Cuál de los siguientes números es primo?", "options": ["21", "27", "31", "35"], "correct": 2 },
+    { "q": "Si 2x = 10, entonces x + 3 =", "options": ["6", "7", "8", "9"], "correct": 1 },
+    { "q": "Completa la serie: 5, 10, 20, 40, ...", "options": ["60", "70", "80", "100"], "correct": 2 },
+    { "q": "En la secuencia 1, 4, 9, 16, 25, ..., ¿cuál sigue?", "options": ["30", "35", "36", "40"], "correct": 2 },
+    { "q": "¿Cuál es el siguiente número? 100, 90, 81, 73, ...", "options": ["64", "65", "66", "67"], "correct": 0 },
+    { "q": "Si 5 personas tardan 10 días en hacer un trabajo, ¿cuántos días tardarán 10 personas?", "options": ["4", "5", "6", "8"], "correct": 1 },
+    { "q": "Si hoy es lunes, dentro de 15 días será:", "options": ["Martes", "Miércoles", "Jueves", "Lunes"], "correct": 3 }
+            ]      
+        }
+    },
+    comunicacion: {
+        range1: {
+            "1": [
+      { "readingText": "El sol brilla. El gato duerme. El gato es marrón.", "q": "¿De qué color es el gato?", "options": ["Blanco", "Negro", "Brilla", "Marrón"], "correct": 3 },
+      { "readingText": "Ana come una manzana y una pera.", "q": "¿Qué frutas come Ana?", "options": ["Manzana y plátano", "Pera y mango", "Manzana y pera", "Sandía y melón"], "correct": 2 },
+      { "readingText": "Pedro tiene un perro pequeño que ladra mucho.", "q": "¿Cómo es el perro de Pedro?", "options": ["Grande", "Pequeño", "Tranquilo", "Viejo"], "correct": 1 },
+      { "readingText": "La vaca da leche. El gallo canta al amanecer.", "q": "¿Qué hace el gallo?", "options": ["Da leche", "Corre", "Canta", "Nada"], "correct": 2 },
+      { "readingText": "Lola pinta un dibujo con muchos colores.", "q": "¿Qué hace Lola?", "options": ["Lee", "Pinta", "Corre", "Come"], "correct": 1 },
+      { "readingText": "El niño juega con una pelota azul.", "q": "¿De qué color es la pelota?", "options": ["Roja", "Verde", "Azul", "Amarilla"], "correct": 2 },
+      { "readingText": "Sofía canta una canción alegre.", "q": "¿Cómo es la canción de Sofía?", "options": ["Triste", "Alegre", "Larga", "Difícil"], "correct": 1 },
+      { "readingText": "Juan tiene tres gatos y dos perros.", "q": "¿Cuántos gatos tiene Juan?", "options": ["Dos", "Tres", "Cuatro", "Cinco"], "correct": 1 },
+      { "readingText": "El pájaro vuela sobre el árbol.", "q": "¿Dónde vuela el pájaro?", "options": ["Debajo del árbol", "Sobre el árbol", "Dentro del árbol", "Cerca del suelo"], "correct": 1 },
+      { "readingText": "El niño bebe agua después de correr.", "q": "¿Qué hace el niño después de correr?", "options": ["Come", "Bebe agua", "Duerme", "Salta"], "correct": 1 }
+            ],
+               "2": [
+      { "readingText": "El ratón vive en un agujero y busca queso.", "q": "¿Dónde vive el ratón?", "options": ["En un nido", "En un agujero", "En una jaula", "En el bosque"], "correct": 1 },
+      { "readingText": "María va al colegio con su mochila roja.", "q": "¿De qué color es la mochila de María?", "options": ["Azul", "Roja", "Verde", "Negra"], "correct": 1 },
+      { "readingText": "El abuelo lee el periódico cada mañana.", "q": "¿Qué hace el abuelo cada mañana?", "options": ["Corre", "Lee el periódico", "Escucha música", "Dibuja"], "correct": 1 },
+      { "readingText": "El pez nada en el agua clara.", "q": "¿Dónde nada el pez?", "options": ["En el río", "En el aire", "En el agua clara", "En la tierra"], "correct": 2 },
+      { "readingText": "Rosa tiene una flor amarilla en su jardín.", "q": "¿De qué color es la flor de Rosa?", "options": ["Roja", "Amarilla", "Blanca", "Azul"], "correct": 1 },
+      { "readingText": "El tren pasa por la estación a las ocho.", "q": "¿A qué hora pasa el tren?", "options": ["A las siete", "A las ocho", "A las nueve", "A las diez"], "correct": 1 },
+      { "readingText": "El maestro escribe en la pizarra.", "q": "¿Qué hace el maestro?", "options": ["Lee", "Escribe", "Canta", "Dibuja"], "correct": 1 },
+      { "readingText": "El perro duerme debajo de la mesa.", "q": "¿Dónde duerme el perro?", "options": ["Sobre la cama", "Debajo de la mesa", "En el jardín", "En la silla"], "correct": 1 },
+      { "readingText": "La niña salta la cuerda con sus amigas.", "q": "¿Qué hace la niña?", "options": ["Corre", "Juega fútbol", "Salta la cuerda", "Dibuja"], "correct": 2 },
+      { "readingText": "El sol calienta la tierra.", "q": "¿Qué hace el sol?", "options": ["Brilla", "Calienta la tierra", "Se esconde", "Lluve"], "correct": 1 }
+            ],
+                     "3": [
+      { "readingText": "Lucía lava los platos después de almorzar.", "q": "¿Qué hace Lucía después de almorzar?", "options": ["Duerme", "Lava los platos", "Sale a jugar", "Estudia"], "correct": 1 },
+      { "readingText": "El avión vuela muy alto en el cielo.", "q": "¿Dónde vuela el avión?", "options": ["En el suelo", "En el cielo", "En el mar", "En la montaña"], "correct": 1 },
+      { "readingText": "El médico cura a los enfermos en el hospital.", "q": "¿Dónde trabaja el médico?", "options": ["En la escuela", "En el hospital", "En la tienda", "En el parque"], "correct": 1 },
+      { "readingText": "El panadero hace pan por la mañana.", "q": "¿A qué hora hace pan el panadero?", "options": ["Por la tarde", "Por la noche", "Por la mañana", "A medianoche"], "correct": 2 },
+      { "readingText": "El gato persigue al ratón por la cocina.", "q": "¿A quién persigue el gato?", "options": ["Al perro", "Al ratón", "A un pájaro", "A una mosca"], "correct": 1 },
+      { "readingText": "Carla lee un cuento antes de dormir.", "q": "¿Qué hace Carla antes de dormir?", "options": ["Ve televisión", "Lee un cuento", "Canta", "Dibuja"], "correct": 1 },
+      { "readingText": "Luis pinta una casa con su hermano menor.", "q": "¿Con quién pinta Luis?", "options": ["Con su papá", "Con su hermano menor", "Con su maestra", "Con su primo"], "correct": 1 },
+      { "readingText": "El caballo corre por el campo verde.", "q": "¿Dónde corre el caballo?", "options": ["Por la ciudad", "Por el campo verde", "Por la calle", "Por el bosque"], "correct": 1 },
+      { "readingText": "El reloj marca la hora exacta.", "q": "¿Qué marca el reloj?", "options": ["La temperatura", "El tiempo", "La hora", "Los minutos"], "correct": 2 },
+      { "readingText": "El niño ayuda a su mamá a limpiar la casa.", "q": "¿A quién ayuda el niño?", "options": ["A su papá", "A su hermana", "A su mamá", "A su amigo"], "correct": 2 }
+            ],    
+                         "4": [
+      { "readingText": "El gato sube al árbol para atrapar un pájaro.", "q": "¿Por qué sube el gato al árbol?", "options": ["Para dormir", "Para atrapar un pájaro", "Para mirar", "Para jugar"], "correct": 1 },
+      { "readingText": "El cartero reparte cartas en las casas.", "q": "¿Qué reparte el cartero?", "options": ["Periódicos", "Cartas", "Regalos", "Libros"], "correct": 1 },
+      { "readingText": "El maestro enseña a leer a los niños.", "q": "¿Qué enseña el maestro?", "options": ["A cantar", "A leer", "A correr", "A dibujar"], "correct": 1 },
+      { "readingText": "El helado se derrite con el sol.", "q": "¿Qué le pasa al helado con el sol?", "options": ["Se enfría", "Se derrite", "Se congela", "Cambia de color"], "correct": 1 },
+      { "readingText": "El pez salta fuera del agua por un momento.", "q": "¿Qué hace el pez?", "options": ["Nada siempre", "Salta fuera del agua", "Duerme", "Vuela"], "correct": 1 },
+      { "readingText": "El niño se pone un abrigo porque hace frío.", "q": "¿Por qué se pone abrigo el niño?", "options": ["Porque tiene calor", "Porque hace frío", "Porque llueve", "Porque va al colegio"], "correct": 1 },
+      { "readingText": "La luna brilla en el cielo por la noche.", "q": "¿Cuándo brilla la luna?", "options": ["Por la mañana", "Por la tarde", "Por la noche", "Todo el día"], "correct": 2 },
+      { "readingText": "El perro corre detrás de la pelota.", "q": "¿Qué persigue el perro?", "options": ["A otro perro", "A un gato", "A la pelota", "A un niño"], "correct": 2 },
+      { "readingText": "Lucía guarda sus juguetes en la caja.", "q": "¿Dónde guarda Lucía sus juguetes?", "options": ["En la mesa", "En la caja", "En la cama", "En el suelo"], "correct": 1 },
+      { "readingText": "El niño mira televisión después de hacer su tarea.", "q": "¿Qué hace el niño antes de mirar televisión?", "options": ["Cena", "Hace su tarea", "Duerme", "Sale a jugar"], "correct": 1 }
+            ],          
+                                   "5": [
+      { "readingText": "La mariposa tiene alas de muchos colores.", "q": "¿Qué tiene la mariposa?", "options": ["Antenas largas", "Alas de colores", "Patas grandes", "Un pico"], "correct": 1 },
+      { "readingText": "El pato nada en el lago con sus amigos.", "q": "¿Dónde nada el pato?", "options": ["En el río", "En el lago", "En el mar", "En el estanque"], "correct": 1 },
+      { "readingText": "El niño corre más rápido que su hermano.", "q": "¿Quién corre más rápido?", "options": ["El hermano", "El niño", "Ambos", "Ninguno"], "correct": 1 },
+      { "readingText": "La maestra lee un cuento a los niños en clase.", "q": "¿Qué hace la maestra?", "options": ["Juega", "Canta", "Lee un cuento", "Dibuja"], "correct": 2 },
+      { "readingText": "El sol calienta el agua del mar.", "q": "¿Qué calienta el sol?", "options": ["El aire", "El agua del mar", "Las nubes", "La arena"], "correct": 1 },
+      { "readingText": "El gato duerme en su cama suave.", "q": "¿Dónde duerme el gato?", "options": ["En el suelo", "En su cama", "En una silla", "En la ventana"], "correct": 1 },
+      { "readingText": "El niño pinta una flor azul en su cuaderno.", "q": "¿De qué color pinta la flor?", "options": ["Roja", "Verde", "Azul", "Amarilla"], "correct": 2 },
+      { "readingText": "La abeja vuela hacia la flor para sacar miel.", "q": "¿Por qué vuela la abeja a la flor?", "options": ["Para descansar", "Para sacar miel", "Para jugar", "Para cantar"], "correct": 1 },
+      { "readingText": "El caballo bebe agua del río.", "q": "¿Qué hace el caballo en el río?", "options": ["Nada", "Corre", "Bebe agua", "Duerme"], "correct": 2 },
+      { "readingText": "El niño come pan con mantequilla.", "q": "¿Qué come el niño?", "options": ["Pan con queso", "Pan con mantequilla", "Pan con miel", "Pan con leche"], "correct": 1 }
+            ],  
+        },
+        range2: {
+            "1": [
+      { "readingText": "Clara tiene un perro que ladra cada vez que alguien toca la puerta.", "q": "¿Por qué ladra el perro de Clara?", "options": ["Porque está feliz", "Porque alguien toca la puerta", "Porque tiene hambre", "Porque duerme"], "correct": 1 },
+      { "readingText": "Tomás estudia todas las tardes antes de cenar.", "q": "¿Cuándo estudia Tomás?", "options": ["Por la mañana", "Antes de cenar", "Durante la noche", "Después de jugar"], "correct": 1 },
+      { "readingText": "El río está lleno de peces y patos nadan cerca.", "q": "¿Qué animales nadan cerca del río?", "options": ["Peces y patos", "Gatos y perros", "Patos y gatos", "Peces y gatos"], "correct": 0 },
+      { "readingText": "Marta y sus amigos juegan fútbol en el parque todos los sábados.", "q": "¿Qué hacen Marta y sus amigos?", "options": ["Correr", "Jugar fútbol", "Ir al cine", "Estudiar"], "correct": 1 },
+      { "readingText": "El avión despegó a tiempo y voló sobre las montañas.", "q": "¿Qué hizo el avión?", "options": ["Aterrizó tarde", "Despegó a tiempo y voló sobre las montañas", "Se quedó en tierra", "Voló por el mar"], "correct": 1 },
+      { "readingText": "El abuelo cuenta historias de cuando era joven.", "q": "¿Qué hace el abuelo?", "options": ["Cuenta historias", "Canta canciones", "Juega con sus nietos", "Dibuja"], "correct": 0 },
+      { "readingText": "Laura compra frutas en el mercado cada viernes.", "q": "¿Cuándo compra Laura frutas?", "options": ["Lunes", "Viernes", "Miércoles", "Domingo"], "correct": 1 },
+      { "readingText": "Los niños esperan el autobús escolar en la parada.", "q": "¿Dónde esperan los niños?", "options": ["En la escuela", "En la parada del autobús", "En casa", "En el parque"], "correct": 1 },
+      { "readingText": "El gato duerme encima de la silla mientras llueve.", "q": "¿Dónde duerme el gato?", "options": ["Debajo de la mesa", "Encima de la silla", "En el jardín", "En la cama"], "correct": 1 },
+      { "readingText": "Sofía y su hermano leen un libro juntos en la biblioteca.", "q": "¿Dónde leen Sofía y su hermano?", "options": ["En casa", "En la biblioteca", "En el parque", "En la escuela"], "correct": 1 }
+            ],
+                      "2": [
+      { "readingText": "Carlos olvidó su paraguas y empezó a llover fuertemente.", "q": "¿Qué le pasó a Carlos?", "options": ["Se mojó", "Estaba feliz", "Encontró el sol", "Jugó en el parque"], "correct": 0 },
+      { "readingText": "Lucía vio que la puerta estaba abierta y entró sin llamar.", "q": "¿Qué hizo Lucía?", "options": ["Golpeó la puerta", "Entró sin llamar", "Esperó afuera", "Se fue"], "correct": 1 },
+      { "readingText": "Los pájaros volaban alrededor del árbol mientras cantaban.", "q": "¿Qué hacían los pájaros?", "options": ["Dormían en el árbol", "Volaban y cantaban", "Correteaban en el suelo", "Comían frutas"], "correct": 1 },
+      { "readingText": "Pedro se puso el abrigo porque hacía mucho frío en la calle.", "q": "¿Por qué Pedro se puso el abrigo?", "options": ["Porque tenía calor", "Porque hacía frío", "Porque llovía", "Porque estaba en casa"], "correct": 1 },
+      { "readingText": "Marina llevó su mochila con libros y cuadernos al colegio.", "q": "¿Qué llevó Marina?", "options": ["Zapatos y ropa", "Libros y cuadernos", "Comida y juguetes", "Sombrero y chaqueta"], "correct": 1 },
+      { "readingText": "El coche no arrancaba porque se había quedado sin batería.", "q": "¿Por qué no arrancaba el coche?", "options": ["Porque estaba vacío", "Porque no tenía gasolina", "Porque se quedó sin batería", "Porque estaba en el taller"], "correct": 2 },
+      { "readingText": "Ana escuchó la campana y supo que era hora del recreo.", "q": "¿Cómo supo Ana que era hora del recreo?", "options": ["Viendo el reloj", "Escuchando la campana", "Por la ventana", "Por su profesor"], "correct": 1 },
+      { "readingText": "El perro de Juan siempre corre detrás de la pelota.", "q": "¿Qué hace el perro de Juan?", "options": ["Ladra a otros perros", "Corre detrás de la pelota", "Duerme todo el día", "Juega con gatos"], "correct": 1 },
+      { "readingText": "La maestra explicó la lección y los estudiantes tomaron apuntes.", "q": "¿Qué hicieron los estudiantes?", "options": ["Durmieron", "Tomaron apuntes", "Salieron a jugar", "Cantaron"], "correct": 1 },
+      { "readingText": "El sol salió y calentó todo el jardín.", "q": "¿Qué hizo el sol?", "options": ["Llovió", "Calentó el jardín", "Se escondió", "Enfrió el aire"], "correct": 1 }
+            ],
+                      "3": [
+      { "readingText": "Lucía dejó la ventana abierta y el viento voló sus papeles.", "q": "¿Qué pasó con los papeles?", "options": ["Se mojaron", "Volaron por el viento", "Se rompieron", "Se quemaron"], "correct": 1 },
+      { "readingText": "El perro de Miguel siempre esconde sus juguetes debajo de la cama.", "q": "¿Dónde pone el perro sus juguetes?", "options": ["En el armario", "Debajo de la cama", "En el jardín", "En la cocina"], "correct": 1 },
+      { "readingText": "El tren llegó tarde y los pasajeros se impacientaron.", "q": "¿Cómo se sintieron los pasajeros?", "options": ["Felices", "Impacientes", "Tristes", "Dormidos"], "correct": 1 },
+      { "readingText": "Clara preparó una sorpresa para su hermano y lo llamó a la sala.", "q": "¿Qué hizo Clara?", "options": ["Jugó sola", "Preparó una sorpresa", "Llamó a su amigo", "Hizo su tarea"], "correct": 1 },
+      { "readingText": "Los estudiantes debían entregar su proyecto antes del viernes.", "q": "¿Cuándo debían entregar el proyecto?", "options": ["Antes del viernes", "Después del viernes", "El viernes por la tarde", "El lunes siguiente"], "correct": 0 },
+      { "readingText": "Martín apagó la luz para dormir, pero su hermana la encendió de nuevo.", "q": "¿Qué hizo Martín?", "options": ["Encendió la luz", "Apagó la luz", "Salió de la habitación", "Jugó con su hermana"], "correct": 1 },
+      { "readingText": "La panadería estaba cerrada, así que no pudieron comprar pan.", "q": "¿Qué pasó?", "options": ["Compraron pan", "No compraron pan", "Se fueron a la tienda", "Se quedaron en casa"], "correct": 1 },
+      { "readingText": "El gato se escondió debajo de la mesa porque escuchó un ruido fuerte.", "q": "¿Por qué se escondió el gato?", "options": ["Porque tenía hambre", "Por el ruido fuerte", "Porque jugaba", "Porque llovía"], "correct": 1 },
+      { "readingText": "Pedro estudió mucho para el examen y obtuvo buena nota.", "q": "¿Qué pasó con Pedro?", "options": ["Sacó mala nota", "Obtuvo buena nota", "No hizo el examen", "Se enfermó"], "correct": 1 },
+      { "readingText": "El río se desbordó después de la lluvia intensa.", "q": "¿Qué le pasó al río?", "options": ["Se secó", "Se desbordó", "Se congeló", "Se contaminó"], "correct": 1 }
+            ],
+                      "4": [
+      { "readingText": "María notó que sus plantas estaban secas porque no llovía desde hace semanas.", "q": "¿Por qué estaban secas las plantas?", "options": ["Porque llovía mucho", "Porque no llovía", "Porque las regó", "Porque hacía frío"], "correct": 1 },
+      { "readingText": "El profesor corrigió los exámenes y destacó a los estudiantes más aplicados.", "q": "¿Qué hizo el profesor?", "options": ["Ignoró los exámenes", "Corrigió y destacó", "Jugó con los alumnos", "Explicó otra materia"], "correct": 1 },
+      { "readingText": "Los niños recogieron la basura del parque para mantenerlo limpio.", "q": "¿Qué hicieron los niños?", "options": ["Jugaron fútbol", "Recogieron basura", "Dibujaron en las paredes", "Saltaron la cuerda"], "correct": 1 },
+      { "readingText": "El viento era tan fuerte que las hojas volaban por todas partes.", "q": "¿Qué hacía el viento?", "options": ["Calmaba las hojas", "Movía las hojas", "No se sentía", "Rompe ramas"], "correct": 1 },
+      { "readingText": "Ana guardó sus juguetes en cajas después de jugar.", "q": "¿Qué hizo Ana después de jugar?", "options": ["Los tiró", "Los guardó", "Los rompió", "Los regaló"], "correct": 1 },
+      { "readingText": "El gato maullaba porque tenía hambre.", "q": "¿Por qué maullaba el gato?", "options": ["Porque dormía", "Porque tenía hambre", "Porque jugaba", "Porque estaba feliz"], "correct": 1 },
+      { "readingText": "El autobús llegó tarde y los niños se perdieron la clase de música.", "q": "¿Qué pasó con los niños?", "options": ["Llegaron a tiempo", "Se perdieron la clase", "Fueron al parque", "Jugaron en el patio"], "correct": 1 },
+      { "readingText": "Laura apagó la televisión y empezó a leer un libro.", "q": "¿Qué hizo Laura?", "options": ["Encendió la televisión", "Apagó la televisión y leyó", "Salió a la calle", "Dormió"], "correct": 1 },
+      { "readingText": "El cielo se nubló y comenzó a llover ligeramente.", "q": "¿Qué pasó con el clima?", "options": ["Hizo sol", "Llovió ligeramente", "Nevó", "Se despejó"], "correct": 1 },
+      { "readingText": "El maestro explicó la lección varias veces para que todos entendieran.", "q": "¿Por qué explicó varias veces?", "options": ["Porque no sabía", "Para que todos entendieran", "Porque no tenía tarea", "Porque los alumnos no escuchaban"], "correct": 1 }
+            ],
+                      "5": [
+      { "readingText": "Alberto notó que sus plantas crecían más rápido cuando recibían más sol y agua.", "q": "¿Qué hizo que las plantas crecieran más rápido?", "options": ["Más sol y agua", "Menos sol", "Menos agua", "Más sombra"], "correct": 0 },
+      { "readingText": "El tren avanzaba lentamente debido a la niebla espesa.", "q": "¿Por qué avanzaba lentamente el tren?", "options": ["Porque estaba vacío", "Por la niebla", "Por la velocidad máxima", "Por los pasajeros"], "correct": 1 },
+      { "readingText": "Sofía y su hermano encontraron un gato perdido y decidieron cuidarlo.", "q": "¿Qué hicieron Sofía y su hermano?", "options": ["Ignoraron al gato", "Decidieron cuidarlo", "Lo devolvieron al río", "Lo llevaron al parque"], "correct": 1 },
+      { "readingText": "El río estaba contaminado y los peces comenzaron a morir.", "q": "¿Qué pasó con los peces?", "options": ["Estaban felices", "Comenzaron a morir", "Nadaban más rápido", "Se escondieron"], "correct": 1 },
+      { "readingText": "El coche no arrancaba porque alguien olvidó poner gasolina.", "q": "¿Por qué no arrancaba el coche?", "options": ["Por batería", "Por gasolina", "Por aceite", "Por frenos"], "correct": 1 },
+      { "readingText": "La tormenta derribó árboles y bloqueó las calles.", "q": "¿Qué hizo la tormenta?", "options": ["No afectó nada", "Derribó árboles y calles bloqueadas", "Solo llovió", "Solo hubo viento"], "correct": 1 },
+      { "readingText": "Martín resolvió el problema de matemáticas después de varios intentos.", "q": "¿Qué pasó con Martín?", "options": ["No resolvió", "Resolvío después de varios intentos", "Se rindió", "Pidió ayuda a un amigo"], "correct": 1 },
+      { "readingText": "La maestra elogió a los alumnos que entregaron la tarea a tiempo.", "q": "¿Qué hizo la maestra?", "options": ["Elogió a los puntuales", "Regañó a todos", "No revisó tareas", "Canceló la clase"], "correct": 0 },
+      { "readingText": "El perro se escapó del jardín y la familia lo buscó durante horas.", "q": "¿Qué hizo la familia?", "options": ["Lo ignoró", "Lo buscó", "Jugó sin él", "Llamó al vecino"], "correct": 1 },
+      { "readingText": "El viento fuerte tiró la sombrilla que estaba en la terraza.", "q": "¿Qué pasó con la sombrilla?", "options": ["Se rompió el toldo", "Se tiró por el viento", "Se quedó en su lugar", "La recogieron rápido"], "correct": 1 }
+            ]     
+        },
+      
+        range3: {
+            "1": [
+      { "readingText": "Sofía llegó temprano a la biblioteca y eligió un libro sobre historia antigua para estudiar.", "q": "¿Qué hizo Sofía primero?", "options": ["Eligió un libro", "Llegó temprano", "Estudió historia", "Se fue"], "correct": 1 },
+      { "readingText": "El autobús escolar estaba lleno, así que muchos estudiantes tuvieron que esperar al siguiente.", "q": "¿Qué pasó con los estudiantes?", "options": ["Subieron todos", "Esperaron al siguiente", "Llegaron tarde", "Se fueron caminando"], "correct": 1 },
+      { "readingText": "Luis, después de entrenar fútbol, se duchó y luego revisó sus apuntes de matemáticas.", "q": "¿Qué hizo Luis después de entrenar?", "options": ["Revisó apuntes", "Se duchó", "Comió", "Durmió"], "correct": 1 },
+      { "readingText": "Ana decidió leer un libro mientras esperaba que su hermano terminara la clase de música.", "q": "¿Qué hacía Ana mientras esperaba?", "options": ["Escuchaba música", "Leía un libro", "Jugaba con su hermano", "Estudiaba"], "correct": 1 },
+      { "readingText": "El perro de Marta, que siempre duerme en la cama, se levantó al escuchar el timbre.", "q": "¿Por qué se levantó el perro?", "options": ["Porque tenía hambre", "Porque escuchó el timbre", "Porque estaba cansado", "Porque jugaba"], "correct": 1 },
+      { "readingText": "El sol ilumina el jardín desde la mañana hasta la tarde, mientras las sombras cambian lentamente.", "q": "¿Qué sucede con las sombras?", "options": ["No cambian", "Cambian lentamente", "Desaparecen", "Se hacen más oscuras"], "correct": 1 },
+      { "readingText": "Carlos desayunó cereales con leche y luego preparó su mochila para ir al colegio.", "q": "¿Qué hizo Carlos primero?", "options": ["Preparó la mochila", "Desayunó", "Se fue al colegio", "Hizo la tarea"], "correct": 1 },
+      { "readingText": "María y su hermano fueron al parque para correr, pero tuvieron que regresar porque empezó a llover.", "q": "¿Por qué regresaron?", "options": ["Porque se cansaron", "Porque empezó a llover", "Porque ya era tarde", "Porque no querían correr"], "correct": 1 },
+      { "readingText": "El gato de Ana juega con un ratón de juguete mientras su dueño lee en el sillón.", "q": "¿Qué hace el gato mientras Ana lee?", "options": ["Duerme", "Juega con el ratón", "Come", "Sale al jardín"], "correct": 1 },
+      { "readingText": "Los estudiantes deben entregar sus tareas cada viernes, pero algunos las olvidaron esta semana.", "q": "¿Qué pasó esta semana?", "options": ["Todos entregaron", "Algunos olvidaron", "Nadie entregó", "Las entregaron el lunes"], "correct": 1 }
+            ],
+          
+                      "2": [
+      { "readingText": "El tren no llegó a tiempo debido a una intensa lluvia que inundó parte de las vías.", "q": "¿Por qué no llegó el tren a tiempo?", "options": ["Porque estaba vacío", "Por la lluvia que inundó las vías", "Porque se descompuso", "Por los pasajeros"], "correct": 1 },
+      { "readingText": "Lucía llevó un paraguas al salir porque notó nubes oscuras que presagiaban lluvia.", "q": "¿Por qué llevó el paraguas?", "options": ["Porque llovía", "Porque vio nubes oscuras", "Porque hacía sol", "Porque tenía frío"], "correct": 1 },
+      { "readingText": "Después de que el profesor explicó la lección, los estudiantes anotaron cuidadosamente todos los puntos importantes.", "q": "¿Qué hicieron los estudiantes después?", "options": ["Jugaron", "Anotaron los puntos importantes", "Salieron", "Dormitaron"], "correct": 1 },
+      { "readingText": "Marta decidió no ir al colegio porque se sentía débil y mareada por la fiebre.", "q": "¿Por qué no fue Marta?", "options": ["Porque estaba cansada", "Porque estaba enferma", "Porque tenía tarea", "Porque quiso descansar"], "correct": 1 },
+      { "readingText": "El perro de Juan ladra insistentemente cada vez que alguien toca la puerta de su casa.", "q": "¿Qué hace el perro?", "options": ["Duerme", "Ladra", "Corre", "Come"], "correct": 1 },
+      { "readingText": "Carlos estudió intensamente toda la semana y logró obtener una excelente nota en el examen.", "q": "¿Cómo le fue a Carlos?", "options": ["Reprobó", "Obtuvo buena nota", "No presentó el examen", "Se enfermó"], "correct": 1 },
+      { "readingText": "Ana cerró la ventana para evitar que el viento fuerte derribara los papeles que estaban en su escritorio.", "q": "¿Por qué cerró la ventana?", "options": ["Porque hacía calor", "Para proteger los papeles del viento", "Porque llovía", "Porque estaba sucia"], "correct": 1 },
+      { "readingText": "Los estudiantes corrieron hacia el aula cuando sonó la campana que indicaba el inicio de clases.", "q": "¿Qué hicieron los estudiantes?", "options": ["Se quedaron afuera", "Corrieron al aula", "Durmieron", "Comieron"], "correct": 1 },
+      { "readingText": "El gato subió al árbol al ver un pájaro posado en una rama cercana.", "q": "¿Por qué subió el gato?", "options": ["Para dormir", "Para atrapar al pájaro", "Para mirar el paisaje", "Para jugar con la pelota"], "correct": 1 },
+      { "readingText": "Luis apagó la luz porque ya había oscurecido y necesitaba dormir.", "q": "¿Por qué apagó la luz Luis?", "options": ["Porque estaba oscuro", "Porque hacía calor", "Porque escuchó música", "Porque estaba cansado"], "correct": 0 }
+            ],
+                      "3": [
+      { "readingText": "Clara guardó sus libros en la mochila y salió corriendo porque el autobús escolar ya estaba a punto de partir.", "q": "¿Por qué salió corriendo Clara?", "options": ["Porque quería jugar", "Para alcanzar el autobús", "Porque tenía hambre", "Porque estaba feliz"], "correct": 1 },
+      { "readingText": "El río se desbordó tras la lluvia intensa, lo que obligó a cerrar el puente que conecta ambos barrios.", "q": "¿Qué consecuencia tuvo la lluvia?", "options": ["Se dañó el puente", "Quedó cerrado el puente", "No pasó nada", "Se desvió el río"], "correct": 1 },
+      { "readingText": "El profesor corrigió todas las pruebas y felicitó a los estudiantes que mostraron mayor esfuerzo y dedicación.", "q": "¿Qué hizo el profesor?", "options": ["Ignoró las pruebas", "Felicitó a los más aplicados", "Reprobó a todos", "No revisó nada"], "correct": 1 },
+      { "readingText": "Sofía terminó su tarea antes de salir a jugar, demostrando buena organización y responsabilidad.", "q": "¿Qué demostró Sofía?", "options": ["Que es desordenada", "Buena organización y responsabilidad", "Que no estudia", "Que se aburre rápido"], "correct": 1 },
+      { "readingText": "El coche no arrancó porque la batería se había descargado por completo y tuvieron que esperar ayuda.", "q": "¿Qué pasó con el coche?", "options": ["Arrancó normalmente", "La batería estaba descargada", "Se dañó el motor", "Se lo llevaron al taller"], "correct": 1 },
+      { "readingText": "Los estudiantes realizaron un proyecto de investigación y presentaron sus resultados detalladamente ante la clase.", "q": "¿Qué hicieron los estudiantes?", "options": ["Jugaron en clase", "Investigaron y presentaron resultados", "No hicieron nada", "Se fueron temprano"], "correct": 1 },
+      { "readingText": "Martín apagó la luz, pero su hermana la encendió de nuevo, causando un pequeño conflicto entre ellos.", "q": "¿Qué ocurrió con la luz?", "options": ["Se apagó y quedó apagada", "Se apagó y luego se encendió", "Nunca se apagó", "Se rompió"], "correct": 1 },
+      { "readingText": "El gato se escondió debajo de la cama al escuchar un estruendo que lo asustó.", "q": "¿Por qué se escondió el gato?", "options": ["Porque tenía hambre", "Por el ruido fuerte", "Porque jugaba", "Porque estaba cansado"], "correct": 1 },
+      { "readingText": "Pedro estudió intensamente y logró aprobar con una nota sobresaliente, demostrando su esfuerzo.", "q": "¿Cómo le fue a Pedro?", "options": ["Reprobó", "Aprobó con nota sobresaliente", "No hizo el examen", "Se enfermó"], "correct": 1 },
+      { "readingText": "Ana se puso abrigo al salir porque el viento frío podría enfermarla.", "q": "¿Por qué Ana se puso abrigo?", "options": ["Porque tenía calor", "Porque hacía frío", "Porque llovía", "Porque estaba en casa"], "correct": 1 }
+            ],
+                      "4": [
+        { "readingText": "Laura observó que las plantas del jardín se marchitaban debido a la prolongada ausencia de lluvias y decidió regarlas.", "q": "¿Por qué se marchitaban las plantas?", "options": ["Por exceso de agua", "Por falta de agua", "Por sol intenso", "Por frío"], "correct": 1 },
+      { "readingText": "El maestro explicó la lección varias veces para asegurarse de que todos los estudiantes comprendieran los conceptos clave.", "q": "¿Por qué repitió la explicación?", "options": ["Porque no sabía", "Para asegurar comprensión", "Porque estaba aburrido", "Para entretenerse"], "correct": 1 },
+      { "readingText": "Los niños limpiaron el parque recogiendo toda la basura acumulada durante la semana.", "q": "¿Qué hicieron los niños?", "options": ["Jugaron", "Recogieron basura", "Dibujaron", "Saltaron"], "correct": 1 },
+      { "readingText": "El viento movía violentamente las ramas y hojas, causando que algunos objetos ligeros cayeran al suelo.", "q": "¿Qué efecto tuvo el viento?", "options": ["Calmó las hojas", "Movió las hojas y objetos", "No se sintió", "Rompe ramas"], "correct": 1 },
+      { "readingText": "Ana guardó sus juguetes en cajas después de jugar, manteniendo orden en su habitación.", "q": "¿Qué hizo Ana después de jugar?", "options": ["Los tiró", "Los guardó", "Los rompió", "Los regaló"], "correct": 1 },
+      { "readingText": "El gato maullaba insistente porque tenía hambre y quería que le sirvieran su comida.", "q": "¿Por qué maullaba el gato?", "options": ["Porque dormía", "Porque tenía hambre", "Porque jugaba", "Porque estaba feliz"], "correct": 1 },
+      { "readingText": "El autobús llegó tarde, impidiendo que los niños asistieran puntualmente a la clase de música.", "q": "¿Qué consecuencia tuvo el retraso del autobús?", "options": ["Llegaron a tiempo", "Se perdieron la clase", "Fueron al parque", "Jugaron en el patio"], "correct": 1 },
+      { "readingText": "Laura apagó la televisión para concentrarse en la lectura de un libro más desafiante.", "q": "¿Qué hizo Laura?", "options": ["Encendió la televisión", "Apagó la televisión y leyó", "Salió a la calle", "Durmió"], "correct": 1 },
+      { "readingText": "El cielo se nubló rápidamente y comenzó a llover levemente, cambiando el ambiente del día.", "q": "¿Qué pasó con el clima?", "options": ["Hizo sol", "Llovió levemente", "Nevó", "Se despejó"], "correct": 1 },
+      { "readingText": "El maestro revisó la tarea de manera exhaustiva para asegurarse de que todos los estudiantes comprendieran correctamente los temas.", "q": "¿Por qué revisó tan cuidadosamente?", "options": ["Porque no sabía", "Para asegurar comprensión", "Porque no tenía otra cosa", "Porque los alumnos no escuchaban"], "correct": 1 }
+            ],
+                      "5": [
+      { "readingText": "Alberto notó que sus plantas crecían más vigorosas cuando recibían la cantidad adecuada de agua y luz solar, lo que le permitió optimizar su jardín.", "q": "¿Qué permitió optimizar a Alberto?", "options": ["El jardín", "La cocina", "El aula", "El balcón"], "correct": 0 },
+      { "readingText": "El tren avanzaba lentamente debido a la densa niebla que reducía la visibilidad en la vía.", "q": "¿Por qué avanzaba lentamente el tren?", "options": ["Porque estaba vacío", "Por la niebla", "Por los pasajeros", "Por velocidad máxima"], "correct": 1 },
+      { "readingText": "Sofía y su hermano encontraron un gato perdido y decidieron cuidarlo hasta que su dueño pudiera recogerlo.", "q": "¿Qué hicieron Sofía y su hermano?", "options": ["Ignoraron al gato", "Decidieron cuidarlo", "Lo devolvieron al parque", "Lo llevaron al río"], "correct": 1 },
+      { "readingText": "El río estaba contaminado y los peces comenzaron a morir, lo que alarmó a los vecinos y autoridades locales.", "q": "¿Qué consecuencia tuvo la contaminación?", "options": ["Los peces nadaban rápido", "Comenzaron a morir", "Los peces estaban felices", "Se escondieron"], "correct": 1 },
+      { "readingText": "El coche no arrancaba porque el conductor olvidó poner gasolina, por lo que tuvieron que esperar asistencia en la carretera.", "q": "¿Por qué no arrancaba el coche?", "options": ["Por batería", "Por gasolina", "Por aceite", "Por frenos"], "correct": 1 },
+      { "readingText": "Una tormenta derribó árboles y bloqueó varias calles, dificultando el tránsito y la movilidad de los ciudadanos.", "q": "¿Qué efecto tuvo la tormenta?", "options": ["No afectó nada", "Derribó árboles y calles bloqueadas", "Solo llovió", "Solo hubo viento"], "correct": 1 },
+      { "readingText": "Martín resolvió un problema matemático difícil después de varios intentos, mostrando perseverancia y habilidad.", "q": "¿Qué demostró Martín?", "options": ["Se rindió", "Perseverancia y habilidad", "No resolvió", "Pidió ayuda"], "correct": 1 },
+      { "readingText": "La maestra elogió a los alumnos que entregaron sus tareas a tiempo, incentivando la responsabilidad y el esfuerzo.", "q": "¿Qué hizo la maestra?", "options": ["Elogió a los puntuales", "Regañó a todos", "No revisó tareas", "Canceló la clase"], "correct": 0 },
+      { "readingText": "El perro se escapó del jardín y la familia lo buscó durante horas hasta localizarlo, demostrando su preocupación y cuidado.", "q": "¿Qué hizo la familia?", "options": ["Lo ignoró", "Lo buscó", "Jugó sin él", "Llamó al vecino"], "correct": 1 },
+      { "readingText": "El viento fuerte tiró la sombrilla de la terraza y la rompió, provocando la necesidad de repararla.", "q": "¿Qué pasó con la sombrilla?", "options": ["Se rompió", "Se tiró por el viento", "Se quedó en su lugar", "La recogieron rápido"], "correct": 0 }
+            ]
+        }
+    },
+    ciencia: {
+        range1: {
+     "1": [
+      { "q": "¿Qué astro ilumina la Tierra durante el día?", "options": ["La luna", "El sol", "Las estrellas", "Los planetas"], "correct": 1 },
+      { "q": "¿Qué parte del cuerpo usamos para ver?", "options": ["Manos", "Ojos", "Nariz", "Pies"], "correct": 1 },
+      { "q": "¿Qué necesitamos para respirar?", "options": ["Comida", "Aire", "Luz", "Agua"], "correct": 1 },
+      { "q": "¿Cuál es el estado del agua cuando hierve?", "options": ["Sólido", "Líquido", "Gaseoso", "Frío"], "correct": 2 },
+      { "q": "¿Qué planeta está más cerca del Sol?", "options": ["Venus", "Mercurio", "Tierra", "Marte"], "correct": 1 },
+      { "q": "¿Qué animal pone huevos?", "options": ["Perro", "Gato", "Gallina", "Vaca"], "correct": 2 },
+      { "q": "¿Qué necesitamos para que una planta crezca?", "options": ["Luz, agua y tierra", "Solo tierra", "Solo agua", "Nada"], "correct": 0 },
+      { "q": "¿Cómo se llama el satélite natural de la Tierra?", "options": ["Luna", "Sol", "Estrella", "Nube"], "correct": 0 },
+      { "q": "¿Qué tipo de energía usa una linterna?", "options": ["Eólica", "Solar", "Eléctrica", "Calórica"], "correct": 2 },
+      { "q": "¿Qué órgano late dentro del pecho?", "options": ["Pulmón", "Corazón", "Hígado", "Cerebro"], "correct": 1 }
+    ],
+    "2": [
+      { "q": "¿Qué planeta tiene anillos?", "options": ["Tierra", "Saturno", "Venus", "Júpiter"], "correct": 1 },
+      { "q": "¿Cuál es el líquido esencial para la vida?", "options": ["Agua", "Aceite", "Leche", "Jugo"], "correct": 0 },
+      { "q": "¿Qué usamos para escuchar sonidos?", "options": ["Ojos", "Orejas", "Boca", "Nariz"], "correct": 1 },
+      { "q": "¿Qué parte del cuerpo usamos para correr?", "options": ["Brazos", "Pies", "Orejas", "Manos"], "correct": 1 },
+      { "q": "¿Qué se forma cuando llueve y sale el sol?", "options": ["Trueno", "Arcoíris", "Niebla", "Tormenta"], "correct": 1 },
+      { "q": "¿Qué animal vive en el agua?", "options": ["Gato", "Pez", "Caballo", "Perro"], "correct": 1 },
+      { "q": "¿De qué están hechas las nubes?", "options": ["Humo", "Agua", "Algodón", "Vapor"], "correct": 3 },
+      { "q": "¿Qué planeta habitamos los humanos?", "options": ["Tierra", "Marte", "Venus", "Júpiter"], "correct": 0 },
+      { "q": "¿Qué usamos para medir la temperatura?", "options": ["Regla", "Termómetro", "Balanza", "Reloj"], "correct": 1 },
+      { "q": "¿Qué transforma la energía eléctrica en luz?", "options": ["Foco", "Motor", "Batería", "Cuerda"], "correct": 0 }
+    ],
+    "3": [
+      { "q": "¿Cuál es el animal más grande del mundo?", "options": ["Elefante", "Ballena azul", "Tiburón", "Jirafa"], "correct": 1 },
+      { "q": "¿Qué planeta es conocido como el planeta rojo?", "options": ["Venus", "Júpiter", "Marte", "Mercurio"], "correct": 2 },
+      { "q": "¿Qué tipo de energía proviene del sol?", "options": ["Eólica", "Solar", "Hidráulica", "Química"], "correct": 1 },
+      { "q": "¿Qué usamos para ver cosas muy pequeñas?", "options": ["Lupa", "Telescopio", "Microscopio", "Gafas"], "correct": 2 },
+      { "q": "¿Qué insecto produce miel?", "options": ["Mosca", "Hormiga", "Abeja", "Mariposa"], "correct": 2 },
+      { "q": "¿Qué planeta tiene más lunas?", "options": ["Tierra", "Júpiter", "Venus", "Mercurio"], "correct": 1 },
+      { "q": "¿Qué órgano controla el cuerpo?", "options": ["Corazón", "Pulmón", "Cerebro", "Estómago"], "correct": 2 },
+      { "q": "¿Qué necesitamos para que una sombra aparezca?", "options": ["Luz", "Calor", "Viento", "Agua"], "correct": 0 },
+      { "q": "¿Qué gas respiramos los humanos?", "options": ["Dióxido de carbono", "Oxígeno", "Nitrógeno", "Hidrógeno"], "correct": 1 },
+      { "q": "¿Qué planeta tiene una gran mancha roja?", "options": ["Júpiter", "Marte", "Neptuno", "Saturno"], "correct": 0 }
+    ],
+    "4": [
+      { "q": "¿Qué fuerza hace que los objetos caigan al suelo?", "options": ["Gravedad", "Magnetismo", "Electricidad", "Presión"], "correct": 0 },
+      { "q": "¿Qué órgano sirve para digerir los alimentos?", "options": ["Pulmón", "Estómago", "Hígado", "Corazón"], "correct": 1 },
+      { "q": "¿Qué energía mueve los molinos de viento?", "options": ["Solar", "Eólica", "Térmica", "Eléctrica"], "correct": 1 },
+      { "q": "¿Qué planeta es el más grande del sistema solar?", "options": ["Tierra", "Júpiter", "Saturno", "Urano"], "correct": 1 },
+      { "q": "¿Qué parte del cuerpo cubre los huesos?", "options": ["Músculos", "Piel", "Cabello", "Sangre"], "correct": 1 },
+      { "q": "¿Qué aparato sirve para pesar?", "options": ["Regla", "Termómetro", "Balanza", "Reloj"], "correct": 2 },
+      { "q": "¿Qué tipo de agua podemos beber?", "options": ["Agua salada", "Agua dulce", "Agua de mar", "Ninguna"], "correct": 1 },
+      { "q": "¿Qué planeta tiene una atmósfera con mucho dióxido de carbono?", "options": ["Venus", "Tierra", "Neptuno", "Urano"], "correct": 0 },
+      { "q": "¿Qué produce una planta con flores?", "options": ["Raíces", "Frutos y semillas", "Tronco", "Hojas"], "correct": 1 },
+      { "q": "¿Qué parte de la planta absorbe el agua?", "options": ["Hojas", "Raíces", "Tallo", "Flor"], "correct": 1 }
+    ],
+    "5": [
+      { "q": "¿Cómo se llama el cambio del agua de líquido a gas?", "options": ["Condensación", "Evaporación", "Solidificación", "Fusión"], "correct": 1 },
+      { "q": "¿Qué planeta es conocido como el planeta azul?", "options": ["Tierra", "Neptuno", "Urano", "Venus"], "correct": 0 },
+      { "q": "¿Qué energía se usa para cocinar con fuego?", "options": ["Térmica", "Eólica", "Eléctrica", "Nuclear"], "correct": 0 },
+      { "q": "¿Qué usamos para observar las estrellas?", "options": ["Microscopio", "Telescopio", "Lupa", "Cámara"], "correct": 1 },
+      { "q": "¿Qué parte de la planta fabrica su alimento?", "options": ["Hojas", "Raíces", "Tallo", "Flores"], "correct": 0 },
+      { "q": "¿Qué sucede cuando mezclas azul y amarillo?", "options": ["Rojo", "Verde", "Naranja", "Morado"], "correct": 1 },
+      { "q": "¿Qué planeta tiene los vientos más fuertes?", "options": ["Urano", "Neptuno", "Saturno", "Marte"], "correct": 1 },
+      { "q": "¿Qué objeto usa energía solar?", "options": ["Calculadora solar", "Reloj de cuerda", "Lámpara eléctrica", "Motor"], "correct": 0 },
+      { "q": "¿Qué necesitamos para producir sonido?", "options": ["Vibración", "Luz", "Agua", "Aire"], "correct": 0 },
+      { "q": "¿Qué es un ser vivo?", "options": ["Piedra", "Mesa", "Perro", "Lápiz"], "correct": 2 }
+    ]
+        },
+        range2: {
+            "1": [{ "q": "¿Qué planeta es conocido como el planeta rojo?", "options": ["Marte", "Júpiter", "Saturno", "Venus"], "correct": 0 },
+    { "q": "¿Qué gas respiramos para vivir?", "options": ["Oxígeno", "Dióxido de carbono", "Hidrógeno", "Nitrógeno"], "correct": 0 },
+    { "q": "¿Qué órgano del cuerpo humano bombea la sangre?", "options": ["Cerebro", "Pulmón", "Corazón", "Hígado"], "correct": 2 },
+    { "q": "¿Qué recurso natural utilizamos para generar energía hidroeléctrica?", "options": ["Viento", "Sol", "Agua", "Petróleo"], "correct": 2 },
+    { "q": "¿Cuál es el órgano principal del sistema nervioso?", "options": ["Cerebro", "Corazón", "Estómago", "Pulmón"], "correct": 0 },
+    { "q": "¿Cómo se llama el cambio de líquido a sólido?", "options": ["Evaporación", "Solidificación", "Condensación", "Sublimación"], "correct": 1 },
+    { "q": "¿Qué planeta tiene los anillos más visibles?", "options": ["Júpiter", "Saturno", "Urano", "Neptuno"], "correct": 1 },
+    { "q": "¿Qué fuerza mantiene los planetas orbitando alrededor del sol?", "options": ["Gravedad", "Energía solar", "Viento solar", "Magnetismo"], "correct": 0 },
+    { "q": "¿Cuál es el material más duro encontrado en la naturaleza?", "options": ["Hierro", "Diamante", "Cuarzo", "Acero"], "correct": 1 },
+    { "q": "¿Qué parte de la célula contiene el material genético?", "options": ["Citoplasma", "Núcleo", "Membrana", "Mitocondria"], "correct": 1 }
+  ],
+  "2": [
+    { "q": "¿Qué parte de la planta realiza la fotosíntesis?", "options": ["Raíz", "Tallo", "Hoja", "Flor"], "correct": 2 },
+    { "q": "¿Qué gas exhalan los seres humanos al respirar?", "options": ["Nitrógeno", "Oxígeno", "Dióxido de carbono", "Helio"], "correct": 2 },
+    { "q": "¿Qué órgano del cuerpo humano se encarga de filtrar la sangre?", "options": ["Pulmones", "Riñones", "Corazón", "Hígado"], "correct": 1 },
+    { "q": "¿Qué astro es el centro de nuestro sistema solar?", "options": ["Luna", "Tierra", "Sol", "Júpiter"], "correct": 2 },
+    { "q": "¿Cuál es el metal más utilizado en la construcción?", "options": ["Cobre", "Aluminio", "Hierro", "Oro"], "correct": 2 },
+    { "q": "¿Qué fenómeno produce el arcoíris?", "options": ["Reflexión de luz", "Refracción de luz", "Difracción de luz", "Sombra"], "correct": 1 },
+    { "q": "¿Qué energía se obtiene del movimiento del viento?", "options": ["Eólica", "Solar", "Hidráulica", "Térmica"], "correct": 0 },
+    { "q": "¿Qué proceso convierte el agua en vapor?", "options": ["Condensación", "Evaporación", "Solidificación", "Precipitación"], "correct": 1 },
+    { "q": "¿Qué animal es un mamífero marino?", "options": ["Tiburón", "Pulpo", "Delfín", "Calamar"], "correct": 2 },
+    { "q": "¿Qué instrumento se usa para medir la temperatura?", "options": ["Balanza", "Regla", "Termómetro", "Cronómetro"], "correct": 2 }
+  ],
+  "3": [
+    { "q": "¿Qué sistema del cuerpo humano se encarga de transportar la sangre?", "options": ["Nervioso", "Digestivo", "Circulatorio", "Respiratorio"], "correct": 2 },
+    { "q": "¿Qué tipo de energía produce un panel solar?", "options": ["Eólica", "Térmica", "Solar", "Eléctrica"], "correct": 3 },
+    { "q": "¿Qué planeta tiene una gran mancha roja?", "options": ["Saturno", "Júpiter", "Marte", "Urano"], "correct": 1 },
+    { "q": "¿Cómo se llama el proceso por el cual las plantas liberan oxígeno?", "options": ["Respiración", "Fotosíntesis", "Germinación", "Fermentación"], "correct": 1 },
+    { "q": "¿Qué tipo de energía utiliza una batería?", "options": ["Solar", "Química", "Eólica", "Mecánica"], "correct": 1 },
+    { "q": "¿Qué instrumento se usa para ver microorganismos?", "options": ["Telescopio", "Microscopio", "Lupa", "Cámara"], "correct": 1 },
+    { "q": "¿Qué parte del cuerpo produce insulina?", "options": ["Hígado", "Páncreas", "Riñón", "Corazón"], "correct": 1 },
+    { "q": "¿Qué capa de la Tierra está formada por roca fundida?", "options": ["Corteza", "Núcleo", "Manto", "Atmósfera"], "correct": 2 },
+    { "q": "¿Qué órgano capta las imágenes que vemos?", "options": ["Cerebro", "Ojos", "Oídos", "Nariz"], "correct": 1 },
+    { "q": "¿Qué parte de la flor se convierte en fruto?", "options": ["Pétalos", "Tallo", "Óvulo", "Pistilo"], "correct": 3 }
+  ],
+  "4": [
+    { "q": "¿Qué planeta es el más grande del sistema solar?", "options": ["Saturno", "Júpiter", "Urano", "Neptuno"], "correct": 1 },
+    { "q": "¿Qué sistema del cuerpo humano se encarga de la digestión?", "options": ["Circulatorio", "Digestivo", "Respiratorio", "Nervioso"], "correct": 1 },
+    { "q": "¿Qué fuerza nos mantiene pegados al suelo?", "options": ["Gravedad", "Inercia", "Fricción", "Presión"], "correct": 0 },
+    { "q": "¿Qué tipo de energía utiliza una bicicleta al pedalear?", "options": ["Térmica", "Eléctrica", "Mecánica", "Solar"], "correct": 2 },
+    { "q": "¿Qué planeta tiene un día más corto?", "options": ["Júpiter", "Mercurio", "Venus", "Tierra"], "correct": 0 },
+    { "q": "¿Qué sucede cuando el agua se congela?", "options": ["Evapora", "Solidifica", "Condensa", "Hierve"], "correct": 1 },
+    { "q": "¿Qué órgano del cuerpo humano nos permite pensar?", "options": ["Corazón", "Pulmón", "Cerebro", "Hígado"], "correct": 2 },
+    { "q": "¿Qué fenómeno causa el cambio de las estaciones?", "options": ["Rotación", "Traslación", "Evaporación", "Revolución"], "correct": 1 },
+    { "q": "¿Qué parte de la planta absorbe el agua del suelo?", "options": ["Hojas", "Raíces", "Flores", "Tallo"], "correct": 1 },
+    { "q": "¿Qué tipo de material permite el paso de la electricidad?", "options": ["Plástico", "Madera", "Metal", "Vidrio"], "correct": 2 }
+  ],
+  "5": [
+    { "q": "¿Qué nombre recibe el ciclo natural del agua?", "options": ["Fotosíntesis", "Ciclo del agua", "Condensación", "Evaporación"], "correct": 1 },
+    { "q": "¿Qué planeta está más alejado del sol?", "options": ["Neptuno", "Urano", "Saturno", "Plutón"], "correct": 0 },
+    { "q": "¿Qué energía se usa para cocinar en una cocina eléctrica?", "options": ["Térmica", "Eólica", "Eléctrica", "Solar"], "correct": 2 },
+    { "q": "¿Qué proceso forma las nubes?", "options": ["Evaporación", "Condensación", "Precipitación", "Solidificación"], "correct": 1 },
+    { "q": "¿Qué tipo de ser vivo produce su propio alimento?", "options": ["Animal", "Planta", "Hongo", "Bacteria"], "correct": 1 },
+    { "q": "¿Qué elemento químico tiene el símbolo O?", "options": ["Oro", "Oxígeno", "Osmio", "Óxido"], "correct": 1 },
+    { "q": "¿Qué fenómeno natural ocurre por descargas eléctricas en la atmósfera?", "options": ["Lluvia", "Trueno", "Relámpago", "Arcoíris"], "correct": 2 },
+    { "q": "¿Qué planeta es el más cercano al sol?", "options": ["Venus", "Mercurio", "Tierra", "Marte"], "correct": 1 },
+    { "q": "¿Qué aparato convierte energía eléctrica en movimiento?", "options": ["Motor", "Batería", "Foco", "Panel solar"], "correct": 0 },
+    { "q": "¿Qué animal es un invertebrado?", "options": ["Rana", "Pulpo", "Gato", "Serpiente"], "correct": 1 }
+  ]
+        },
+        range3: {
+            "1": [       { "readingText": "El ADN es la molécula que contiene la información genética de todos los seres vivos.", "q": "¿En qué parte de la célula se encuentra principalmente el ADN?", "options": ["En el núcleo", "En el citoplasma", "En la membrana celular", "En el retículo endoplasmático"], "correct": 0 },
+      { "readingText": "Los cambios físicos no alteran la composición de la materia, mientras que los químicos sí.", "q": "¿Cuál de los siguientes es un cambio químico?", "options": ["Evaporación del agua", "Oxidación del hierro", "Fusión del hielo", "Disolución de sal"], "correct": 1 },
+      { "readingText": "El sistema respiratorio permite el intercambio de gases esenciales para la vida.", "q": "¿Qué gas elimina el cuerpo durante la exhalación?", "options": ["Oxígeno", "Hidrógeno", "Dióxido de carbono", "Nitrógeno"], "correct": 2 },
+      { "readingText": "Los seres humanos son organismos pluricelulares.", "q": "¿Qué significa que un ser vivo sea pluricelular?", "options": ["Que tiene una célula", "Que tiene muchas células", "Que no tiene núcleo", "Que vive en el agua"], "correct": 1 },
+      { "readingText": "El agua es un solvente universal debido a su polaridad.", "q": "¿Qué tipo de moléculas disuelve mejor el agua?", "options": ["No polares", "Orgánicas", "Polares", "Metálicas"], "correct": 2 },
+      { "readingText": "Las enzimas aceleran las reacciones químicas en los organismos.", "q": "¿Qué son las enzimas?", "options": ["Vitaminas", "Proteínas", "Grasas", "Azúcares"], "correct": 1 },
+      { "readingText": "El movimiento de la Tierra alrededor del Sol se llama traslación.", "q": "¿Cuánto dura un movimiento de traslación?", "options": ["Un día", "Una semana", "Un año", "Un mes"], "correct": 2 },
+      { "readingText": "La fotosíntesis es vital para la vida en la Tierra.", "q": "¿Qué producto principal se genera en la fotosíntesis?", "options": ["Agua", "Oxígeno", "Dióxido de carbono", "Minerales"], "correct": 1 },
+      { "readingText": "La energía no se crea ni se destruye, solo se transforma.", "q": "¿Qué ley explica este principio?", "options": ["Ley de inercia", "Ley de conservación de la energía", "Ley de la gravedad", "Ley de acción y reacción"], "correct": 1 },
+      { "readingText": "El calor es una forma de energía que se transfiere entre cuerpos con diferente temperatura.", "q": "¿En qué dirección fluye el calor?", "options": ["De frío a caliente", "De caliente a frío", "En ambos sentidos", "Depende del material"], "correct": 1 }
+    ],
+
+    "2": [
+      { "readingText": "La célula es la unidad estructural y funcional de los seres vivos.", "q": "¿Qué orgánulo se encarga de producir energía en la célula?", "options": ["Mitocondria", "Cloroplasto", "Núcleo", "Ribosoma"], "correct": 0 },
+      { "readingText": "Los ácidos y bases se diferencian por su pH.", "q": "¿Qué valor de pH tiene una sustancia neutra?", "options": ["0", "7", "14", "10"], "correct": 1 },
+      { "readingText": "La capa de ozono protege la vida en la Tierra de los rayos ultravioleta.", "q": "¿Qué pasaría si desapareciera la capa de ozono?", "options": ["La temperatura bajaría", "Aumentaría la radiación UV", "El cielo sería más oscuro", "Nada cambiaría"], "correct": 1 },
+      { "readingText": "La energía potencial depende de la posición de un cuerpo.", "q": "¿Qué sucede con la energía potencial de una piedra al caer?", "options": ["Aumenta", "Se mantiene igual", "Disminuye y se transforma en cinética", "Desaparece"], "correct": 2 },
+      { "readingText": "El ADN contiene instrucciones para fabricar proteínas.", "q": "¿Qué proceso traduce esa información en proteínas?", "options": ["Fotosíntesis", "Transcripción", "Traducción", "Replicación"], "correct": 2 },
+      { "readingText": "Los ecosistemas pueden alterarse por actividades humanas.", "q": "¿Cuál de los siguientes es un ejemplo de alteración antrópica?", "options": ["Fotosíntesis", "Deforestación", "Ciclo del agua", "Erosión natural"], "correct": 1 },
+      { "readingText": "El cuerpo humano regula su temperatura mediante la homeostasis.", "q": "¿Qué mecanismo utiliza para enfriarse?", "options": ["Sudoración", "Contracción muscular", "Aceleración cardíaca", "Aumento del hambre"], "correct": 0 },
+      { "readingText": "El sonido se propaga a través de medios materiales.", "q": "¿En qué medio viaja más rápido el sonido?", "options": ["Aire", "Agua", "Hierro", "Vacío"], "correct": 2 },
+      { "readingText": "La gravedad es una fuerza que atrae los cuerpos hacia el centro de la Tierra.", "q": "¿Qué científico formuló la ley de la gravitación universal?", "options": ["Newton", "Einstein", "Galileo", "Copérnico"], "correct": 0 },
+      { "readingText": "Los elementos químicos se representan mediante símbolos.", "q": "¿Cuál es el símbolo del oxígeno?", "options": ["Ox", "O", "Oz", "Om"], "correct": 1 }
+    ],
+
+    "3": [
+      { "readingText": "Las células vegetales se diferencian de las animales por la presencia de una pared celular.", "q": "¿De qué está compuesta principalmente esta pared?", "options": ["Celulosa", "Quitina", "Lípidos", "Proteínas"], "correct": 0 },
+      { "readingText": "Las reacciones químicas conservan la masa.", "q": "¿Qué ley respalda esta afirmación?", "options": ["Ley de Boyle", "Ley de conservación de la masa", "Ley de Newton", "Ley de Pascal"], "correct": 1 },
+      { "readingText": "Los genes determinan las características heredadas de los seres vivos.", "q": "¿Dónde se localizan los genes?", "options": ["En los cromosomas", "En el citoplasma", "En la membrana", "En el ARN"], "correct": 0 },
+      { "readingText": "El ciclo del agua mantiene el equilibrio natural de los ecosistemas.", "q": "¿Qué proceso devuelve el agua al suelo?", "options": ["Evaporación", "Precipitación", "Condensación", "Sublimación"], "correct": 1 },
+      { "readingText": "Las leyes de Newton explican el movimiento de los cuerpos.", "q": "¿Qué dice la primera ley de Newton?", "options": ["Toda acción tiene una reacción", "La fuerza es masa por aceleración", "Un cuerpo permanece en reposo o movimiento uniforme si no hay fuerza externa", "La energía no se destruye"], "correct": 2 },
+      { "readingText": "La electricidad es el movimiento de electrones a través de un conductor.", "q": "¿Qué unidad mide la corriente eléctrica?", "options": ["Voltio", "Amperio", "Ohmio", "Watt"], "correct": 1 },
+      { "readingText": "El átomo está compuesto por protones, neutrones y electrones.", "q": "¿Dónde se encuentran los protones?", "options": ["En la corteza", "En el núcleo", "En el vacío", "En el orbital"], "correct": 1 },
+      { "readingText": "Los combustibles fósiles se forman a partir de restos orgánicos antiguos.", "q": "¿Qué tipo de energía producen al quemarse?", "options": ["Mecánica", "Eléctrica", "Calorífica", "Solar"], "correct": 2 },
+      { "readingText": "La luz blanca está compuesta por varios colores.", "q": "¿Qué fenómeno permite separarlos?", "options": ["Reflexión", "Difracción", "Refracción", "Dispersión"], "correct": 3 },
+      { "readingText": "Los ecosistemas marinos son esenciales para la vida.", "q": "¿Qué organismo produce más oxígeno en ellos?", "options": ["Peces", "Algas y fitoplancton", "Corales", "Moluscos"], "correct": 1 }
+    ],
+
+    "4": [
+      { "readingText": "El ADN y el ARN son ácidos nucleicos que almacenan información genética.", "q": "¿Qué base nitrogenada está presente solo en el ARN?", "options": ["Adenina", "Timina", "Uracilo", "Citosina"], "correct": 2 },
+      { "readingText": "Los seres humanos pertenecen al reino Animalia.", "q": "¿Qué característica define a este reino?", "options": ["Producen su alimento", "Tienen clorofila", "Se alimentan de otros seres vivos", "Carecen de núcleo"], "correct": 2 },
+      { "readingText": "El movimiento de rotación terrestre produce el día y la noche.", "q": "¿Cuánto tarda la Tierra en dar una vuelta completa sobre su eje?", "options": ["12 horas", "24 horas", "7 días", "1 año"], "correct": 1 },
+      { "readingText": "Las bacterias pueden ser beneficiosas o perjudiciales.", "q": "¿Cuál de las siguientes funciones es beneficiosa?", "options": ["Producir enfermedades", "Fermentar alimentos", "Destruir células", "Generar toxinas"], "correct": 1 },
+      { "readingText": "La energía solar puede transformarse en eléctrica mediante paneles fotovoltaicos.", "q": "¿Qué material se utiliza comúnmente para fabricarlos?", "options": ["Cobre", "Silicio", "Hierro", "Oro"], "correct": 1 },
+      { "readingText": "Los terremotos se originan por el movimiento de placas tectónicas.", "q": "¿Cómo se llama el punto donde se origina un sismo?", "options": ["Epicentro", "Hipocentro", "Cráter", "Núcleo"], "correct": 1 },
+      { "readingText": "El cuerpo humano está formado por diversos sistemas que trabajan en conjunto.", "q": "¿Cuál sistema transporta la sangre?", "options": ["Digestivo", "Circulatorio", "Nervioso", "Endocrino"], "correct": 1 },
+      { "readingText": "El ciclo del carbono mantiene el equilibrio atmosférico.", "q": "¿Qué proceso libera dióxido de carbono?", "options": ["Fotosíntesis", "Respiración", "Evaporación", "Condensación"], "correct": 1 },
+      { "readingText": "La energía eólica se obtiene del viento.", "q": "¿Qué tipo de energía es?", "options": ["No renovable", "Renovable", "Fósil", "Nuclear"], "correct": 1 },
+      { "readingText": "Los virus no son células.", "q": "¿Qué necesitan para reproducirse?", "options": ["Oxígeno", "Luz", "Una célula huésped", "Agua"], "correct": 2 }
+    ],
+
+    "5": [
+      { "readingText": "La teoría de la evolución explica el origen y la diversidad de las especies.", "q": "¿Quién propuso esta teoría?", "options": ["Einstein", "Darwin", "Pasteur", "Copérnico"], "correct": 1 },
+      { "readingText": "El efecto invernadero natural permite mantener la temperatura de la Tierra.", "q": "¿Qué gas contribuye principalmente a este fenómeno?", "options": ["Oxígeno", "Metano", "Dióxido de carbono", "Ozono"], "correct": 2 },
+      { "readingText": "La tabla periódica organiza los elementos según su número atómico.", "q": "¿Qué representa el número atómico?", "options": ["El número de protones", "El número de neutrones", "La masa", "La carga total"], "correct": 0 },
+      { "readingText": "La energía nuclear proviene de la fisión de átomos pesados.", "q": "¿Qué elemento se usa comúnmente en este proceso?", "options": ["Uranio", "Hierro", "Carbono", "Plata"], "correct": 0 },
+      { "readingText": "La presión atmosférica disminuye con la altitud.", "q": "¿Por qué?", "options": ["El aire se vuelve más denso", "Hay menos cantidad de aire", "La temperatura aumenta", "El oxígeno se multiplica"], "correct": 1 },
+      { "readingText": "Los ecosistemas mantienen un equilibrio dinámico.", "q": "¿Qué ocurre si se extingue una especie clave?", "options": ["El ecosistema colapsa", "Nada cambia", "Aumenta la biodiversidad", "Mejora el suelo"], "correct": 0 },
+      { "readingText": "La célula humana tiene 46 cromosomas.", "q": "¿Cuántos aporta cada progenitor?", "options": ["23", "46", "12", "8"], "correct": 0 },
+      { "readingText": "El campo magnético terrestre protege del viento solar.", "q": "¿Qué lo genera?", "options": ["El núcleo metálico de la Tierra", "La atmósfera", "La Luna", "El sol"], "correct": 0 },
+      { "readingText": "Las ondas electromagnéticas no necesitan un medio material.", "q": "¿Cuál de las siguientes es una de ellas?", "options": ["Sonido", "Luz visible", "Vibración del aire", "Onda sísmica"], "correct": 1 },
+      { "readingText": "El cambio climático está relacionado con el aumento de gases de efecto invernadero.", "q": "¿Qué acción humana contribuye directamente a este fenómeno?", "options": ["Reforestación", "Uso de combustibles fósiles", "Ahorro energético", "Reciclaje"], "correct": 1 }
+    ] 
+        }
+    },
+    historia: {
+        range1: {
+            "1": [       { "readingText": "El Perú es un país lleno de historia y cultura.", "q": "¿Cómo se llama nuestro país?", "options": ["Chile", "Perú", "México", "Argentina"], "correct": 1 },
+      { "readingText": "La bandera del Perú tiene dos colores.", "q": "¿Cuáles son los colores de la bandera del Perú?", "options": ["Verde y blanco", "Rojo y blanco", "Azul y blanco", "Rojo y negro"], "correct": 1 },
+      { "readingText": "El escudo nacional del Perú tiene una vicuña, un árbol de la quina y una cornucopia.", "q": "¿Qué animal aparece en el escudo del Perú?", "options": ["Cóndor", "Vicuña", "Llama", "Puma"], "correct": 1 },
+      { "readingText": "El Himno Nacional es una canción que representa a nuestro país.", "q": "¿Qué hacemos cuando escuchamos el Himno Nacional?", "options": ["Bailamos", "Cantamos con respeto", "Aplaudimos", "Corremos"], "correct": 1 },
+      { "readingText": "El 28 de julio se celebra la independencia del Perú.", "q": "¿Qué se celebra el 28 de julio?", "options": ["Navidad", "Fiestas Patrias", "Año Nuevo", "Día del trabajo"], "correct": 1 },
+      { "readingText": "El primer presidente del Perú fue José de San Martín.", "q": "¿Quién fue el primer presidente del Perú?", "options": ["Simón Bolívar", "José de San Martín", "Miguel Grau", "Ramón Castilla"], "correct": 1 },
+      { "readingText": "Lima es la capital del Perú.", "q": "¿Cuál es la capital del Perú?", "options": ["Cusco", "Arequipa", "Lima", "Trujillo"], "correct": 2 },
+      { "readingText": "El cóndor es un ave que representa los Andes peruanos.", "q": "¿Qué animal es símbolo de los Andes peruanos?", "options": ["Cóndor", "Gallo", "Paloma", "Vicuña"], "correct": 0 },
+      { "readingText": "El Inti era el dios del sol para los incas.", "q": "¿Quién era el dios del sol en la cultura inca?", "options": ["Pachamama", "Inti", "Wiracocha", "Quilla"], "correct": 1 },
+      { "readingText": "El Perú tiene tres regiones naturales: costa, sierra y selva.", "q": "¿Cuántas regiones naturales tiene el Perú?", "options": ["Dos", "Tres", "Cuatro", "Cinco"], "correct": 1 }
+    ],
+
+    "2": [
+      { "readingText": "Los incas construyeron caminos, templos y ciudades como Machu Picchu.", "q": "¿Qué construyeron los incas?", "options": ["Pirámides", "Ciudades y caminos", "Castillos", "Catedrales"], "correct": 1 },
+      { "readingText": "Machu Picchu es una de las siete maravillas del mundo moderno.", "q": "¿Dónde se encuentra Machu Picchu?", "options": ["En Lima", "En Cusco", "En Arequipa", "En Piura"], "correct": 1 },
+      { "readingText": "El Tahuantinsuyo fue el imperio de los incas.", "q": "¿Cómo se llamaba el imperio de los incas?", "options": ["Imperio Romano", "Tahuantinsuyo", "Imperio Azteca", "Imperio Egipcio"], "correct": 1 },
+      { "readingText": "Los incas hablaban el idioma quechua.", "q": "¿Qué idioma hablaban los incas?", "options": ["Aymara", "Castellano", "Quechua", "Inglés"], "correct": 2 },
+      { "readingText": "El maíz fue uno de los alimentos más importantes del antiguo Perú.", "q": "¿Qué alimento fue importante para los incas?", "options": ["Maíz", "Trigo", "Papa", "Cebada"], "correct": 0 },
+      { "readingText": "Los mochicas vivieron en la costa norte del Perú.", "q": "¿En qué parte del Perú vivieron los mochicas?", "options": ["Sierra", "Selva", "Costa norte", "Costa sur"], "correct": 2 },
+      { "readingText": "Los nazcas dibujaron grandes figuras en el desierto.", "q": "¿Cómo se llaman las figuras en el desierto de Nazca?", "options": ["Líneas de Nazca", "Líneas de Paracas", "Líneas de Moche", "Líneas de Cusco"], "correct": 0 },
+      { "readingText": "Los paracas eran expertos tejedores.", "q": "¿Qué hacían muy bien los paracas?", "options": ["Construir", "Tejer", "Cazar", "Sembrar"], "correct": 1 },
+      { "readingText": "Los chimús construyeron Chan Chan, la ciudad de barro más grande del mundo.", "q": "¿Qué cultura construyó Chan Chan?", "options": ["Inca", "Chimú", "Nazca", "Paracas"], "correct": 1 },
+      { "readingText": "El curaca era el jefe de una comunidad en el tiempo de los incas.", "q": "¿Quién era el curaca?", "options": ["Un guerrero", "Un jefe local", "Un dios", "Un agricultor"], "correct": 1 }
+    ],
+
+    "3": [
+      { "readingText": "El Libertador José de San Martín proclamó la independencia del Perú en 1821.", "q": "¿En qué año se proclamó la independencia del Perú?", "options": ["1821", "1825", "1810", "1900"], "correct": 0 },
+      { "readingText": "Simón Bolívar ayudó a liberar al Perú del dominio español.", "q": "¿Qué hizo Simón Bolívar por el Perú?", "options": ["Lo invadió", "Ayudó a liberarlo", "Lo gobernó mucho tiempo", "Lo conquistó"], "correct": 1 },
+      { "readingText": "La batalla de Ayacucho aseguró la independencia del Perú.", "q": "¿Qué batalla selló la independencia del Perú?", "options": ["Junín", "Ayacucho", "Pichincha", "Arica"], "correct": 1 },
+      { "readingText": "Miguel Grau es conocido como el Caballero de los Mares.", "q": "¿Quién fue el Caballero de los Mares?", "options": ["Ramón Castilla", "Miguel Grau", "Francisco Bolognesi", "Andrés Avelino Cáceres"], "correct": 1 },
+      { "readingText": "La Guerra del Pacífico enfrentó al Perú y Bolivia contra Chile.", "q": "¿Qué países participaron en la Guerra del Pacífico?", "options": ["Perú, Bolivia y Chile", "Perú y Ecuador", "Chile y Argentina", "Perú y Colombia"], "correct": 0 },
+      { "readingText": "Francisco Bolognesi defendió el Morro de Arica con valentía.", "q": "¿Qué lugar defendió Bolognesi?", "options": ["Ayacucho", "Arica", "Cusco", "Junín"], "correct": 1 },
+      { "readingText": "Ramón Castilla abolió la esclavitud en el Perú.", "q": "¿Qué hizo Ramón Castilla?", "options": ["Fundó Lima", "Abolió la esclavitud", "Luchó en la independencia", "Construyó Machu Picchu"], "correct": 1 },
+      { "readingText": "Mariano Melgar fue un poeta y héroe peruano.", "q": "¿Qué fue Mariano Melgar?", "options": ["Un poeta y héroe", "Un pintor", "Un político", "Un carpintero"], "correct": 0 },
+      { "readingText": "Andrés Avelino Cáceres luchó contra la ocupación chilena.", "q": "¿Qué hizo Andrés Avelino Cáceres?", "options": ["Fue presidente", "Luchó contra la ocupación chilena", "Escribió poemas", "Construyó carreteras"], "correct": 1 },
+      { "readingText": "La independencia del Perú comenzó en Lima.", "q": "¿En qué ciudad se proclamó la independencia?", "options": ["Cusco", "Arequipa", "Lima", "Trujillo"], "correct": 2 }
+    ],
+
+    "4": [
+      { "readingText": "El Perú tiene una gran herencia cultural y arqueológica.", "q": "¿Qué cultura dejó Machu Picchu?", "options": ["Inca", "Moche", "Paracas", "Chavín"], "correct": 0 },
+      { "readingText": "El Señor de Sipán fue un importante gobernante moche.", "q": "¿A qué cultura perteneció el Señor de Sipán?", "options": ["Chavín", "Moche", "Inca", "Paracas"], "correct": 1 },
+      { "readingText": "Caral es considerada la civilización más antigua de América.", "q": "¿Dónde se encuentra Caral?", "options": ["En la costa norte", "En Lima", "En Cusco", "En Arequipa"], "correct": 1 },
+      { "readingText": "Los chavines construyeron templos de piedra en los Andes.", "q": "¿Qué cultura construyó el Templo de Chavín de Huántar?", "options": ["Moche", "Nazca", "Chavín", "Inca"], "correct": 2 },
+      { "readingText": "Las culturas prehispánicas tenían conocimientos de astronomía y agricultura.", "q": "¿Qué observaban para sembrar y cosechar?", "options": ["El sol y las estrellas", "El mar", "Las montañas", "Los animales"], "correct": 0 },
+      { "readingText": "Los incas usaban el quipu para registrar información.", "q": "¿Qué era el quipu?", "options": ["Un instrumento musical", "Un sistema de nudos para contar", "Una herramienta de guerra", "Un tipo de ropa"], "correct": 1 },
+      { "readingText": "El Qhapaq Ñan era la red de caminos del imperio inca.", "q": "¿Qué era el Qhapaq Ñan?", "options": ["Un río", "Un camino", "Un templo", "Un idioma"], "correct": 1 },
+      { "readingText": "Los incas adoraban a la Pachamama, la diosa de la tierra.", "q": "¿Quién era la Pachamama?", "options": ["Diosa de la luna", "Diosa de la tierra", "Diosa del agua", "Diosa del sol"], "correct": 1 },
+      { "readingText": "La ciudad del Cusco fue la capital del Tahuantinsuyo.", "q": "¿Qué ciudad fue la capital del imperio inca?", "options": ["Cusco", "Lima", "Arequipa", "Trujillo"], "correct": 0 },
+      { "readingText": "El inca era el gobernante máximo del imperio.", "q": "¿Quién gobernaba el Tahuantinsuyo?", "options": ["El curaca", "El sacerdote", "El inca", "El soldado"], "correct": 2 }
+    ],
+
+    "5": [
+      { "readingText": "El Perú tiene una historia llena de héroes que lucharon por la libertad.", "q": "¿Quién proclamó la independencia del Perú?", "options": ["Simón Bolívar", "José de San Martín", "Ramón Castilla", "Miguel Grau"], "correct": 1 },
+      { "readingText": "El Perú tiene regiones naturales que le dan gran diversidad.", "q": "¿Cuáles son las regiones naturales del Perú?", "options": ["Costa, sierra y selva", "Selva y montaña", "Costa y desierto", "Sierra y costa"], "correct": 0 },
+      { "readingText": "Los incas fueron grandes ingenieros y agricultores.", "q": "¿Qué construyeron para regar sus cultivos?", "options": ["Canales y andenes", "Puentes", "Túneles", "Pirámides"], "correct": 0 },
+      { "readingText": "El Lago Titicaca es el lago navegable más alto del mundo.", "q": "¿Dónde está el Lago Titicaca?", "options": ["Entre Perú y Bolivia", "En el norte del Perú", "En la costa", "En Lima"], "correct": 0 },
+      { "readingText": "La papa y el maíz son alimentos originarios del Perú.", "q": "¿Cuál de estos alimentos es peruano?", "options": ["Trigo", "Papa", "Arroz", "Cebada"], "correct": 1 },
+      { "readingText": "Los héroes peruanos lucharon con valor por la patria.", "q": "¿Quién dijo 'Tengo deberes sagrados que cumplir'?", "options": ["Miguel Grau", "Francisco Bolognesi", "Ramón Castilla", "Andrés A. Cáceres"], "correct": 1 },
+      { "readingText": "El Inti Raymi era la fiesta más importante de los incas.", "q": "¿A quién se dedicaba el Inti Raymi?", "options": ["A la luna", "Al sol", "A la tierra", "Al agua"], "correct": 1 },
+      { "readingText": "El Perú se caracteriza por su gran diversidad cultural.", "q": "¿Qué significa diversidad cultural?", "options": ["Que todos somos iguales", "Que existen muchas costumbres y tradiciones", "Que no hay diferencias", "Que solo hay una cultura"], "correct": 1 },
+      { "readingText": "Las líneas de Nazca son un misterio arqueológico.", "q": "¿Qué representan las líneas de Nazca?", "options": ["Animales y figuras", "Montañas", "Casas", "Lagos"], "correct": 0 },
+      { "readingText": "Los peruanos celebran con orgullo el 28 y 29 de julio.", "q": "¿Cómo se llaman esas celebraciones?", "options": ["Fiestas Patrias", "Semana Santa", "Carnavales", "Día del maestro"], "correct": 0 }
+    ] 
+        },
+        range2: {
+            "1": [       { "readingText": "El Perú tuvo grandes civilizaciones antes de los incas, como los mochicas y los nazcas.", "q": "¿Qué cultura es conocida por sus líneas en el desierto?", "options": ["Moche", "Nazca", "Chavín", "Paracas"], "correct": 1 },
+      { "readingText": "Los incas fueron una civilización muy organizada que tuvo su capital en Cusco.", "q": "¿Cuál era la capital del Imperio Inca?", "options": ["Lima", "Cusco", "Arequipa", "Trujillo"], "correct": 1 },
+      { "readingText": "El inca Pachacútec fue uno de los gobernantes más importantes del Tahuantinsuyo.", "q": "¿Qué hizo Pachacútec durante su gobierno?", "options": ["Descubrió América", "Fundó Machu Picchu", "Fue el primer presidente", "Conquistó España"], "correct": 1 },
+      { "readingText": "Los españoles llegaron al Perú en el siglo XVI.", "q": "¿En qué año se fundó la ciudad de Lima?", "options": ["1535", "1821", "1492", "1551"], "correct": 0 },
+      { "readingText": "Francisco Pizarro fue el conquistador español que derrotó al Imperio Inca.", "q": "¿A qué inca capturó Pizarro?", "options": ["Manco Cápac", "Túpac Amaru", "Atahualpa", "Pachacútec"], "correct": 2 },
+      { "readingText": "Durante el Virreinato del Perú, Lima fue una ciudad muy importante para España.", "q": "¿Qué institución fundó el virrey Toledo?", "options": ["Universidad de San Marcos", "Ejército Inca", "Biblioteca Nacional", "Museo de Oro"], "correct": 0 },
+      { "readingText": "El proceso de independencia del Perú se inició a comienzos del siglo XIX.", "q": "¿Quién proclamó la independencia del Perú?", "options": ["Simón Bolívar", "José de San Martín", "Miguel Grau", "Ramón Castilla"], "correct": 1 },
+      { "readingText": "Después de la independencia, el Perú tuvo varios conflictos internos.", "q": "¿Qué presidente abolió la esclavitud en el Perú?", "options": ["Ramón Castilla", "Andrés Avelino Cáceres", "José Balta", "Nicolás de Piérola"], "correct": 0 },
+      { "readingText": "El guano fue un recurso importante en el siglo XIX.", "q": "¿Para qué se usaba principalmente el guano?", "options": ["Alimento", "Combustible", "Fertilizante", "Medicina"], "correct": 2 },
+      { "readingText": "El Perú tuvo una guerra con Chile en el siglo XIX.", "q": "¿Cómo se llama esa guerra?", "options": ["Guerra del Pacífico", "Guerra Civil", "Guerra del Guano", "Guerra del Sur"], "correct": 0 }
+    ],
+    "2": [
+      { "readingText": "El Tahuantinsuyo estaba dividido en cuatro suyos.", "q": "¿Cuál era el suyo donde estaba Cusco?", "options": ["Antisuyo", "Collasuyo", "Chinchaysuyo", "Contisuyo"], "correct": 3 },
+      { "readingText": "Los incas usaban un sistema de cuerdas con nudos llamado quipu.", "q": "¿Para qué servían los quipus?", "options": ["Escribir libros", "Contar y registrar datos", "Hacer ropa", "Cazar animales"], "correct": 1 },
+      { "readingText": "Durante la conquista, se enfrentaron los ejércitos de Atahualpa y Pizarro.", "q": "¿En qué ciudad capturaron a Atahualpa?", "options": ["Cajamarca", "Cusco", "Lima", "Arequipa"], "correct": 0 },
+      { "readingText": "Lima fue una de las ciudades más importantes del Virreinato del Perú.", "q": "¿Qué universidad se fundó en Lima en 1551?", "options": ["San Martín", "San Marcos", "Cayetano Heredia", "La Católica"], "correct": 1 },
+      { "readingText": "El Perú declaró su independencia en 1821.", "q": "¿En qué ciudad se dio la proclamación?", "options": ["Cusco", "Lima", "Trujillo", "Ayacucho"], "correct": 1 },
+      { "readingText": "Simón Bolívar ayudó en la independencia del Perú.", "q": "¿En qué batalla se aseguró la independencia del Perú?", "options": ["Junín", "Ayacucho", "Arica", "Pichincha"], "correct": 1 },
+      { "readingText": "El siglo XIX fue una época de construcción de la República Peruana.", "q": "¿Qué actividad económica fue más importante en esa época?", "options": ["Pesca", "Agricultura", "Minería del guano", "Turismo"], "correct": 2 },
+      { "readingText": "Miguel Grau es considerado un héroe nacional del Perú.", "q": "¿En qué batalla murió Miguel Grau?", "options": ["Arica", "Angamos", "Junín", "Ayacucho"], "correct": 1 },
+      { "readingText": "El ferrocarril ayudó al desarrollo económico del Perú.", "q": "¿Qué presidente impulsó la construcción del ferrocarril central?", "options": ["Ramón Castilla", "José Balta", "Manuel Pardo", "Nicolás de Piérola"], "correct": 1 },
+      { "readingText": "El siglo XX trajo cambios políticos y sociales importantes.", "q": "¿Qué presidente inició la reforma agraria en 1969?", "options": ["Alan García", "Juan Velasco Alvarado", "Fernando Belaúnde", "Odría"], "correct": 1 }
+    ],
+    "3": [
+      { "readingText": "El antiguo Perú tuvo culturas regionales muy desarrolladas.", "q": "¿Qué cultura fue famosa por sus cabezas clavas?", "options": ["Moche", "Chavín", "Wari", "Nazca"], "correct": 1 },
+      { "readingText": "La cultura Moche destacó por su cerámica realista.", "q": "¿En qué región del Perú se desarrolló la cultura Moche?", "options": ["Costa norte", "Sierra central", "Selva", "Sur andino"], "correct": 0 },
+      { "readingText": "La cultura Paracas fue famosa por sus mantos y trepanaciones craneanas.", "q": "¿Dónde se ubicó la cultura Paracas?", "options": ["Ayacucho", "Ica", "Cusco", "Lambayeque"], "correct": 1 },
+      { "readingText": "La cultura Wari fue un antecedente del Imperio Inca.", "q": "¿Cuál fue la capital del Estado Wari?", "options": ["Cusco", "Ayacucho", "Nazca", "Trujillo"], "correct": 1 },
+      { "readingText": "Los incas adoraban al dios Inti, el sol.", "q": "¿Dónde se celebraba la fiesta del Inti Raymi?", "options": ["Puno", "Cusco", "Trujillo", "Lima"], "correct": 1 },
+      { "readingText": "El Qhapaq Ñan fue una red de caminos incaicos.", "q": "¿Para qué servían los caminos del Qhapaq Ñan?", "options": ["Comercio y transporte", "Decoración", "Religión", "Juegos"], "correct": 0 },
+      { "readingText": "El oro y la plata fueron recursos muy valiosos para los incas.", "q": "¿Qué significaban estos metales para ellos?", "options": ["Eran sagrados", "Eran moneda", "Eran armas", "Eran adornos"], "correct": 0 },
+      { "readingText": "El Tawantinsuyo tenía cuatro regiones o suyos.", "q": "¿Cuál era el más grande de todos?", "options": ["Chinchaysuyo", "Antisuyo", "Collasuyo", "Contisuyo"], "correct": 2 },
+      { "readingText": "Durante la conquista, los españoles trajeron nuevas enfermedades.", "q": "¿Cuál fue una de las más mortales para los incas?", "options": ["Viruela", "Gripe", "Fiebre amarilla", "Tifoidea"], "correct": 0 },
+      { "readingText": "La guerra del Pacífico fue un conflicto muy importante para el Perú.", "q": "¿En qué año comenzó esta guerra?", "options": ["1880", "1879", "1890", "1900"], "correct": 1 }
+    ],
+    "4": [
+      { "readingText": "El Perú tiene un pasado prehispánico muy diverso.", "q": "¿Qué cultura es conocida por el Señor de Sipán?", "options": ["Moche", "Chimú", "Nazca", "Wari"], "correct": 0 },
+      { "readingText": "La cultura Chimú tuvo su capital en Chan Chan.", "q": "¿Dónde se encuentra Chan Chan?", "options": ["Cusco", "Trujillo", "Lima", "Puno"], "correct": 1 },
+      { "readingText": "Durante el Virreinato, Lima era la sede del gobierno español en Sudamérica.", "q": "¿Qué institución controlaba la educación?", "options": ["La Iglesia", "El Ejército", "El Comercio", "Los Incas"], "correct": 0 },
+      { "readingText": "En el siglo XIX, el Perú pasó por conflictos políticos tras la independencia.", "q": "¿Qué caudillo lideró la resistencia en la Sierra Central?", "options": ["Ramón Castilla", "Andrés Avelino Cáceres", "Nicolás de Piérola", "Manuel Pardo"], "correct": 1 },
+      { "readingText": "El guano y el salitre fueron recursos muy codiciados.", "q": "¿Qué país se enfrentó con el Perú por estos recursos?", "options": ["Ecuador", "Chile", "Bolivia", "Argentina"], "correct": 1 },
+      { "readingText": "En el siglo XX, el Perú vivió reformas importantes.", "q": "¿Qué reforma impulsó Velasco Alvarado?", "options": ["Educativa", "Agraria", "Militar", "Religiosa"], "correct": 1 },
+      { "readingText": "La Amazonía peruana es una región rica en biodiversidad.", "q": "¿Qué río atraviesa gran parte de esta región?", "options": ["Rímac", "Marañón", "Urubamba", "Amazonas"], "correct": 3 },
+      { "readingText": "Durante el siglo XXI, el Perú ha vivido crecimiento económico.", "q": "¿Qué sector ha contribuido más a ese crecimiento?", "options": ["Pesca", "Minería", "Turismo", "Agricultura"], "correct": 1 },
+      { "readingText": "El arte peruano refleja su diversidad cultural.", "q": "¿Qué cultura dejó los mantos más coloridos?", "options": ["Nazca", "Paracas", "Moche", "Chavín"], "correct": 1 },
+      { "readingText": "El Perú es una república democrática.", "q": "¿Cada cuántos años se elige presidente?", "options": ["4", "5", "6", "7"], "correct": 1 }
+    ],
+    "5": [
+      { "readingText": "El Imperio Inca fue uno de los más grandes de América.", "q": "¿Qué idioma hablaban los incas?", "options": ["Aymara", "Castellano", "Quechua", "Puquina"], "correct": 2 },
+      { "readingText": "El Perú fue escenario de importantes batallas por su independencia.", "q": "¿Dónde se libró la batalla final contra los realistas?", "options": ["Junín", "Ayacucho", "Pichincha", "Arica"], "correct": 1 },
+      { "readingText": "El ferrocarril central fue una obra clave del siglo XIX.", "q": "¿Qué ingeniero estuvo a cargo de su construcción?", "options": ["Henry Meiggs", "Alexander von Humboldt", "Charles Wiener", "Ernest Malinowski"], "correct": 3 },
+      { "readingText": "El Perú es reconocido por su patrimonio cultural.", "q": "¿En qué año Machu Picchu fue declarada Patrimonio de la Humanidad?", "options": ["1970", "1983", "1990", "2001"], "correct": 1 },
+      { "readingText": "El siglo XX trajo cambios políticos y sociales.", "q": "¿Qué presidente impulsó la Constitución de 1979?", "options": ["Velasco", "Belaúnde Terry", "Alan García", "Toledo"], "correct": 1 },
+      { "readingText": "El Perú es un país megadiverso.", "q": "¿Qué corriente marina influye en su clima costero?", "options": ["El Niño", "Humboldt", "Pacífico Sur", "Amazonas"], "correct": 1 },
+      { "readingText": "El Perú moderno combina tradición y progreso.", "q": "¿Qué ciudad es conocida como la capital gastronómica?", "options": ["Cusco", "Arequipa", "Lima", "Trujillo"], "correct": 2 },
+      { "readingText": "El legado incaico sigue vivo en el Perú actual.", "q": "¿Qué fiesta tradicional se celebra cada 24 de junio en Cusco?", "options": ["Carnaval", "Fiesta de San Juan", "Inti Raymi", "Corpus Christi"], "correct": 2 },
+      { "readingText": "El Perú cuenta con regiones naturales diversas.", "q": "¿Cuál de ellas tiene mayor altitud?", "options": ["Selva", "Costa", "Sierra", "Desierto"], "correct": 2 },
+      { "readingText": "El Perú tuvo un rol importante en la independencia de Sudamérica.", "q": "¿Qué libertador fue conocido como el 'Protector del Perú'?", "options": ["Bolívar", "San Martín", "Sucre", "O'Higgins"], "correct": 1 }
+    ]
+        },
+        range3: {
+            "1": [       { "readingText": "El Tahuantinsuyo fue un vasto imperio que unió a diversos pueblos andinos bajo el mando del Inca.", "q": "¿Qué sistema permitió la comunicación entre los pueblos del imperio?", "options": ["El telégrafo", "El Qhapaq Ñan", "Los quipus", "El trueque"], "correct": 1 },
+      { "readingText": "El Qhapaq Ñan fue una red de caminos incaicos que atravesó los Andes.", "q": "¿Qué función cumplían los chasquis en este sistema?", "options": ["Luchaban en guerras", "Transportaban mensajes", "Cultivaban tierras", "Cuidaban templos"], "correct": 1 },
+      { "readingText": "El inca era considerado un líder político y religioso.", "q": "¿Qué significaba esto en la organización del Tahuantinsuyo?", "options": ["Que gobernaba solo con los sacerdotes", "Que su autoridad era total", "Que compartía el poder con el pueblo", "Que no tenía influencia religiosa"], "correct": 1 },
+      { "readingText": "El sistema de reciprocidad fue fundamental en la economía incaica.", "q": "¿En qué consistía este sistema?", "options": ["Cada persona producía solo para su familia", "Se intercambiaban bienes y trabajo", "Se usaba dinero para todo", "Era un sistema de esclavitud"], "correct": 1 },
+      { "readingText": "Los españoles llegaron al Perú en el siglo XVI.", "q": "¿Qué consecuencias trajo la conquista española?", "options": ["Desarrollo tecnológico", "Desaparición de culturas originarias", "Aumento del comercio indígena", "Independencia inmediata"], "correct": 1 },
+      { "readingText": "El Virreinato del Perú fue una etapa de dominio español.", "q": "¿Qué institución controló la educación durante ese periodo?", "options": ["La Iglesia Católica", "El ejército español", "Los cabildos", "El pueblo indígena"], "correct": 0 },
+      { "readingText": "Durante el Virreinato, el comercio con España era exclusivo.", "q": "¿Cómo afectó esto a la economía peruana?", "options": ["Generó prosperidad general", "Limitó la economía local", "Fomentó la industria peruana", "Promovió la igualdad"], "correct": 1 },
+      { "readingText": "La rebelión de Túpac Amaru II fue una de las más importantes del siglo XVIII.", "q": "¿Cuál era su principal objetivo?", "options": ["Expulsar a los españoles", "Ser virrey del Perú", "Conquistar el Cusco", "Imponer nuevos impuestos"], "correct": 0 },
+      { "readingText": "La independencia del Perú se proclamó en 1821.", "q": "¿Qué batallas consolidaron esta independencia?", "options": ["Ayacucho y Junín", "Arica y Puno", "Lima y Cusco", "Tacna y Tumbes"], "correct": 0 },
+      { "readingText": "Simón Bolívar fue una figura clave en la independencia de Sudamérica.", "q": "¿Qué papel tuvo en el Perú?", "options": ["Dirigió el Congreso", "Comandó las tropas libertadoras", "Fue virrey del Perú", "Escribió la Constitución de 1823"], "correct": 1 }
+    ],
+    "2": [
+      { "readingText": "El siglo XIX fue un periodo de inestabilidad política en el Perú.", "q": "¿Qué fenómeno caracterizó este tiempo?", "options": ["El caudillismo", "El feudalismo", "La democracia plena", "El comunismo"], "correct": 0 },
+      { "readingText": "Ramón Castilla fue uno de los presidentes más importantes del siglo XIX.", "q": "¿Qué logro importante tuvo su gobierno?", "options": ["La abolición de la esclavitud", "La construcción del Canal de Panamá", "La independencia del Perú", "La Guerra con Chile"], "correct": 0 },
+      { "readingText": "La Guerra del Pacífico enfrentó a Perú y Bolivia contra Chile.", "q": "¿Qué recurso natural fue una de las causas principales del conflicto?", "options": ["Guano y salitre", "Oro y plata", "Madera y caucho", "Cobre y estaño"], "correct": 0 },
+      { "readingText": "Miguel Grau fue un ejemplo de honor y patriotismo.", "q": "¿Qué lo hizo ser llamado 'El Caballero de los Mares'?", "options": ["Su valentía y respeto por el enemigo", "Su derrota en Angamos", "Su amistad con Pizarro", "Su vida en la política"], "correct": 0 },
+      { "readingText": "La reconstrucción nacional comenzó después de la Guerra del Pacífico.", "q": "¿Qué ciudad fue la capital temporal del Perú durante la ocupación chilena?", "options": ["Cusco", "Arequipa", "Ayacucho", "Trujillo"], "correct": 1 },
+      { "readingText": "Durante el siglo XX, el Perú atravesó gobiernos autoritarios y democráticos.", "q": "¿Qué presidente impulsó la Reforma Agraria de 1969?", "options": ["Juan Velasco Alvarado", "Fernando Belaúnde", "Alan García", "Alberto Fujimori"], "correct": 0 },
+      { "readingText": "La Constitución de 1979 fue un paso hacia la democracia moderna.", "q": "¿Qué principio importante estableció?", "options": ["La reelección indefinida", "El respeto a los derechos humanos", "La monarquía constitucional", "El control militar"], "correct": 1 },
+      { "readingText": "El terrorismo afectó gravemente al Perú en los años 80 y 90.", "q": "¿Qué grupo armado fue el más violento de esa época?", "options": ["MRTA", "Sendero Luminoso", "Fuerzas Aliadas", "Frente Revolucionario"], "correct": 1 },
+      { "readingText": "El régimen de Alberto Fujimori se caracterizó por un estilo autoritario.", "q": "¿Qué hecho marcó su caída en el año 2000?", "options": ["Su renuncia por fax", "Una derrota militar", "Un golpe de Estado", "Una invasión extranjera"], "correct": 0 },
+      { "readingText": "El siglo XXI ha sido una etapa de crecimiento y desafíos.", "q": "¿Qué sector económico ha impulsado más al Perú en los últimos años?", "options": ["Minería", "Educación", "Agricultura", "Industria textil"], "correct": 0 }
+    ],
+    "3": [
+      { "readingText": "El Perú tiene una diversidad cultural que proviene de su pasado prehispánico y colonial.", "q": "¿Qué elemento refleja mejor esta mezcla de culturas?", "options": ["El idioma inglés", "La gastronomía peruana", "El sistema métrico", "El fútbol"], "correct": 1 },
+      { "readingText": "La Amazonía peruana es una de las regiones más biodiversas del mundo.", "q": "¿Qué recurso natural se busca proteger allí?", "options": ["El petróleo", "Los bosques tropicales", "El gas natural", "Los glaciares"], "correct": 1 },
+      { "readingText": "El Qhapaq Ñan fue declarado Patrimonio Mundial por la UNESCO.", "q": "¿Por qué es importante su preservación?", "options": ["Porque une a varios países andinos", "Porque es una ruta comercial moderna", "Porque contiene minas de oro", "Porque pertenece solo al Perú"], "correct": 0 },
+      { "readingText": "El arte peruano combina elementos indígenas y europeos.", "q": "¿Qué corriente artística destaca en el periodo virreinal?", "options": ["Barroco andino", "Neoclasicismo", "Impresionismo", "Surrealismo"], "correct": 0 },
+      { "readingText": "El siglo XXI ha traído nuevos retos globales.", "q": "¿Cuál es uno de los principales desafíos ambientales del Perú?", "options": ["La deforestación amazónica", "La sequía en Europa", "El deshielo del Ártico", "La contaminación en Asia"], "correct": 0 },
+      { "readingText": "El Perú celebra su independencia cada 28 de julio.", "q": "¿Qué símbolo nacional se iza ese día?", "options": ["El escudo", "La bandera", "El himno", "El sol"], "correct": 1 },
+      { "readingText": "El Perú fue parte del proceso de independencia sudamericana.", "q": "¿Qué batalla aseguró definitivamente la libertad de América del Sur?", "options": ["Ayacucho", "Pichincha", "Boyacá", "Maipú"], "correct": 0 },
+      { "readingText": "En la actualidad, el turismo es una fuente importante de ingresos.", "q": "¿Qué lugar recibe más visitantes internacionales?", "options": ["Caral", "Machu Picchu", "Chan Chan", "Nazca"], "correct": 1 },
+      { "readingText": "El Congreso del Perú tiene una función fundamental.", "q": "¿Cuál es su principal tarea?", "options": ["Hacer las leyes", "Elegir al Papa", "Dirigir el ejército", "Administrar justicia"], "correct": 0 },
+      { "readingText": "La educación es un derecho fundamental reconocido en la Constitución.", "q": "¿Qué garantiza el Estado respecto a la educación?", "options": ["Que sea gratuita y de calidad", "Que sea solo privada", "Que sea opcional", "Que sea pagada"], "correct": 0 }
+    ],
+    "4": [
+      { "readingText": "El Perú moderno enfrenta grandes desafíos sociales y económicos.", "q": "¿Qué problema social afecta más a las zonas rurales?", "options": ["La pobreza", "El turismo", "El exceso de industrias", "La sobrepoblación"], "correct": 0 },
+      { "readingText": "La Constitución de 1993 estableció cambios políticos importantes.", "q": "¿Qué característica introdujo respecto a la reelección presidencial?", "options": ["La prohibió", "La permitió por un periodo inmediato", "La hizo indefinida", "La delegó al Congreso"], "correct": 1 },
+      { "readingText": "El Perú es un Estado unitario, descentralizado y democrático.", "q": "¿Qué significa que sea descentralizado?", "options": ["Que el poder se reparte entre regiones", "Que no tiene gobierno central", "Que el presidente gobierna todo", "Que hay varios países"], "correct": 0 },
+      { "readingText": "La economía peruana depende en gran parte de la exportación de minerales.", "q": "¿Qué riesgo genera esta dependencia?", "options": ["Vulnerabilidad ante precios internacionales", "Aumento de la agricultura", "Estabilidad económica", "Mayor turismo"], "correct": 0 },
+      { "readingText": "El patrimonio cultural es una fuente de identidad nacional.", "q": "¿Qué institución protege los bienes culturales del Perú?", "options": ["Ministerio de Cultura", "Ministerio de Defensa", "Ministerio de Economía", "Ministerio del Interior"], "correct": 0 },
+      { "readingText": "El proceso de globalización ha influido en la cultura peruana.", "q": "¿Qué riesgo implica la globalización?", "options": ["La pérdida de identidad cultural", "El aumento del comercio", "La mejora educativa", "La innovación tecnológica"], "correct": 0 },
+      { "readingText": "El Perú es parte de la Comunidad Andina y la Alianza del Pacífico.", "q": "¿Qué objetivo tienen estas organizaciones?", "options": ["Promover el comercio y la integración", "Organizar guerras", "Controlar la política interna", "Eliminar fronteras"], "correct": 0 },
+      { "readingText": "Los pueblos originarios mantienen sus tradiciones ancestrales.", "q": "¿Qué derecho reconoce la Constitución a estos pueblos?", "options": ["La autodeterminación cultural", "El voto doble", "El aislamiento total", "El control del ejército"], "correct": 0 },
+      { "readingText": "La historia reciente del Perú está marcada por la lucha contra la corrupción.", "q": "¿Qué institución investiga estos casos?", "options": ["Ministerio Público", "Ejército", "Congreso", "SUNAT"], "correct": 0 },
+      { "readingText": "El Bicentenario del Perú se celebró en 2021.", "q": "¿Qué se conmemoró en esa fecha?", "options": ["200 años de independencia", "200 años de la guerra del Pacífico", "200 años del Virreinato", "200 años de fundación de Lima"], "correct": 0 }
+    ],
+    "5": [
+      { "readingText": "El estudio de la historia permite comprender el presente del Perú.", "q": "¿Por qué es importante conocer la historia nacional?", "options": ["Para repetir los errores", "Para fortalecer la identidad y aprender del pasado", "Para eliminar tradiciones", "Para olvidar el pasado"], "correct": 1 },
+      { "readingText": "El Perú posee una herencia cultural milenaria.", "q": "¿Qué civilización es considerada la más antigua del Perú?", "options": ["Nazca", "Moche", "Caral", "Chavín"], "correct": 2 },
+      { "readingText": "El siglo XXI ha transformado las formas de comunicación y política.", "q": "¿Qué medio influye más en la opinión pública actual?", "options": ["Televisión", "Redes sociales", "Radio", "Periódicos"], "correct": 1 },
+      { "readingText": "El cambio climático afecta directamente al territorio peruano.", "q": "¿Qué fenómeno natural se relaciona con el calentamiento del Pacífico?", "options": ["El Niño", "La Niña", "El Surazo", "El Monzón"], "correct": 0 },
+      { "readingText": "Las mujeres han tenido un rol clave en la historia peruana.", "q": "¿Quién fue Micaela Bastidas?", "options": ["Una heroína de la independencia", "La esposa de Pizarro", "Una poeta moderna", "Una reina inca"], "correct": 0 },
+      { "readingText": "El Perú ha enfrentado dictaduras y etapas democráticas.", "q": "¿Qué valor garantiza la democracia?", "options": ["Libertad y participación ciudadana", "Censura", "Autoritarismo", "Poder absoluto"], "correct": 0 },
+      { "readingText": "La historia peruana es testimonio de resistencia y diversidad.", "q": "¿Qué representa el escudo nacional?", "options": ["La riqueza natural del país", "El poder militar", "La bandera", "El Congreso"], "correct": 0 },
+      { "readingText": "El patrimonio arqueológico del Perú es reconocido mundialmente.", "q": "¿Qué sitio arqueológico pertenece a la cultura Caral?", "options": ["Sechín", "Aspero", "Huaca del Sol", "Sipán"], "correct": 1 },
+      { "readingText": "El Perú es miembro activo de la ONU desde 1945.", "q": "¿Qué promueve la ONU entre sus países miembros?", "options": ["La paz y cooperación internacional", "La guerra y defensa", "El comercio de armas", "La división política"], "correct": 0 },
+      { "readingText": "El conocimiento histórico ayuda a proyectar el futuro.", "q": "¿Qué enseñanza deja la historia del Perú?", "options": ["El valor de la unidad y el respeto a la diversidad", "La necesidad de olvidar el pasado", "La importancia de la guerra", "La imitación de otros países"], "correct": 0 }
+    ]
+        }
+    }
+};
+
+        // --- SISTEMA ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(f,t,d){if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.setValueAtTime(f,audioCtx.currentTime);g.gain.setValueAtTime(0.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.00001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}
+        const sfx={click:()=>playTone(400,'sine',0.1),correct:()=>{playTone(600,'sine',0.1);setTimeout(()=>playTone(800,'square',0.2),100)},wrong:()=>{playTone(300,'sawtooth',0.2);setTimeout(()=>playTone(200,'sawtooth',0.4),150)},win:()=>[400,500,600,800].forEach((f,i)=>setTimeout(()=>playTone(f,'square',0.2),i*150))};
+        
+        const canvas=document.getElementById('confetti-canvas'),ctx=canvas?canvas.getContext('2d'):null;let confettiParticles=[];
+        function resizeCanvas(){if(canvas){canvas.width=window.innerWidth;canvas.height=window.innerHeight}}window.addEventListener('resize',resizeCanvas);resizeCanvas();
+        function launchConfetti(){confettiParticles=[];for(let i=0;i<150;i++)confettiParticles.push({x:canvas.width/2,y:canvas.height/2,w:Math.random()*10+5,h:Math.random()*10+5,color:`hsl(${Math.random()*360},100%,50%)`,vx:(Math.random()-0.5)*15,vy:(Math.random()-0.5)*15-5,grav:0.2});animateConfetti()}
+        function animateConfetti(){if(confettiParticles.length===0||!ctx){if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);return}ctx.clearRect(0,0,canvas.width,canvas.height);confettiParticles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav;p.vx*=0.96;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.w,p.h);if(p.y>canvas.height)confettiParticles.splice(i,1)});requestAnimationFrame(animateConfetti)}
+
+        let gameState={currentUser:'',age:'',subject:'',level:0,questions:[],currentQIndex:0,score:0,isAnswered:false,progress:{}};
+        const screens={login:document.getElementById('login-screen'),age:document.getElementById('age-screen'),menu:document.getElementById('menu-screen'),level:document.getElementById('level-screen'),quiz:document.getElementById('quiz-screen'),result:document.getElementById('result-screen')};
+        
+        function loadProgress(){if(!gameState.currentUser)return;const k='eduHeroes_'+gameState.currentUser.toLowerCase().trim(),s=localStorage.getItem(k);gameState.progress=s?JSON.parse(s):{range1:{},range2:{},range3:{}};['range1','range2','range3'].forEach(r=>{if(!gameState.progress[r])gameState.progress[r]={};['matematicas','comunicacion','ciencia','historia'].forEach(s=>{if(!gameState.progress[r][s])gameState.progress[r][s]=1})})}
+        function saveLevelComplete(nl){if(nl>gameState.progress[gameState.age][gameState.subject]){gameState.progress[gameState.age][gameState.subject]=nl;localStorage.setItem('eduHeroes_'+gameState.currentUser.toLowerCase().trim(),JSON.stringify(gameState.progress))}}
+        function switchScreen(n){sfx.click();Object.values(screens).forEach(s=>{if(s){s.classList.add('hidden');s.classList.remove('active')}});const t=screens[n];if(t){t.classList.remove('hidden');setTimeout(()=>t.classList.add('active'),10)}}
+        
+        document.getElementById('btn-login').addEventListener('click',()=>{const i=document.getElementById('username-input'),n=i.value.trim(),f=document.getElementById('login-feedback');if(n.length>0){gameState.currentUser=n;document.getElementById('display-name').textContent=n;loadProgress();switchScreen('age');f.classList.add('hidden')}else{f.textContent="¡Escribe tu nombre!";f.classList.remove('hidden');i.focus();sfx.wrong()}});
+        document.getElementById('btn-logout').addEventListener('click',()=>{gameState.currentUser='';document.getElementById('username-input').value='';switchScreen('login')});
+        document.querySelectorAll('.age-btn').forEach(b=>b.addEventListener('click',e=>{const v=e.currentTarget.dataset.range;if(v){gameState.age=v;switchScreen('menu')}}));
+        const subBtns={'matematicas':'btn-math','comunicacion':'btn-comm','ciencia':'btn-science','historia':'btn-history'};
+        Object.keys(subBtns).forEach(s=>{const b=document.getElementById(subBtns[s]);if(b)b.addEventListener('click',()=>{gameState.subject=s;loadLevelsUI();switchScreen('level')})});
+
+        function loadLevelsUI(){const max=gameState.progress[gameState.age][gameState.subject]||1;document.querySelectorAll('.level-btn').forEach(b=>{const l=parseInt(b.dataset.level),nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);if(l<=max){nb.disabled=false;nb.textContent=l;nb.style.opacity='1';nb.style.cursor='pointer';nb.addEventListener('click',()=>startLevel(l))}else{nb.disabled=true;nb.textContent='🔒';nb.style.opacity='0.5';nb.style.cursor='not-allowed'}})}
+        function startLevel(l){gameState.level=l;try{const q=allQuestions[gameState.subject][gameState.age][String(l)];if(!q||q.length===0){alert("Pronto más niveles");return}gameState.questions=[...q]}catch(e){alert("Error datos");return}gameState.currentQIndex=0;gameState.score=0;document.getElementById('qtotal').textContent=gameState.questions.length;document.getElementById('subject-badge').textContent=gameState.subject.toUpperCase();switchScreen('quiz');renderQuestion()}
+        function renderQuestion(){gameState.isAnswered=false;const q=gameState.questions[gameState.currentQIndex],fb=document.getElementById('feedback');fb.className='feedback-box hidden';document.getElementById('btn-next').classList.add('hidden');document.getElementById('qnum').textContent=gameState.currentQIndex+1;document.getElementById('progress-bar').style.width=`${(gameState.currentQIndex/gameState.questions.length)*100}%`;document.getElementById('reading-container').innerHTML=q.readingText?`<div class="reading-text">📖 ${q.readingText}</div>`:'';document.getElementById('question-text').textContent=q.q;const ad=document.getElementById('answers');ad.innerHTML='';let op=q.options.map((t,i)=>({t,i}));op.sort(()=>Math.random()-0.5);op.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;b.onclick=()=>checkAnswer(o.i,b,q.correct,q.options[q.correct]);ad.appendChild(b)})}
+        function checkAnswer(si,b,ci,ct){if(gameState.isAnswered)return;gameState.isAnswered=true;const ic=si===ci,fb=document.getElementById('feedback'),ad=document.getElementById('answers');Array.from(ad.children).forEach(x=>x.disabled=true);if(ic){gameState.score++;sfx.correct();b.classList.add('correct');fb.textContent="¡GENIAL! 🎉";fb.classList.add('success')}else{sfx.wrong();b.classList.add('incorrect');Array.from(ad.children).forEach(x=>{if(x.textContent===ct)x.classList.add('correct')});fb.textContent=`Ups... Era: ${ct}`;fb.classList.add('error')}fb.classList.remove('hidden');document.getElementById('btn-next').classList.remove('hidden')}
+        function showResults(){switchScreen('result');const sc=gameState.score,tt=gameState.questions.length,p=sc>=(tt*0.6);document.getElementById('final-score').textContent=`${sc}/${tt}`;const msg=document.getElementById('final-msg'),bn=document.getElementById('btn-next-level');if(p){sfx.win();launchConfetti();document.getElementById('result-emoji').textContent="🌟";msg.textContent="¡INCREÍBLE!";saveLevelComplete(gameState.level+1);if(gameState.level<5)bn.classList.remove('hidden');else{bn.classList.add('hidden');msg.textContent="¡COMPLETASTE LA MATERIA! 🎓"}}else{document.getElementById('result-emoji').textContent="💪";msg.textContent="¡Buen intento!";bn.classList.add('hidden')}}
+        
+        document.getElementById('btn-next').addEventListener('click',()=>{gameState.currentQIndex++;if(gameState.currentQIndex<gameState.questions.length)renderQuestion();else showResults()});
+        document.getElementById('btn-next-level').addEventListener('click',()=>startLevel(gameState.level+1));
+        const gm=()=>switchScreen('menu');document.getElementById('btn-quiz-menu').addEventListener('click',gm);document.getElementById('btn-result-menu').addEventListener('click',gm);document.getElementById('btn-back-menu').addEventListener('click',gm);document.getElementById('btn-back-age').addEventListener('click',()=>{gameState.age='';gameState.subject='';switchScreen('age')});
+
+        // Registrar Service Worker para PWA
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(e => console.log(e)); }
+    </script>
+</body>
+</html>
